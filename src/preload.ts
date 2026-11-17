@@ -17,6 +17,7 @@ const MedalModNative = {
     onThemesChange: (cb: () => void) => on(IPC.THEMES_CHANGED, cb),
     openFolder: (folder: Folder) => ipcRenderer.invoke(IPC.OPEN_FOLDER, folder),
     getPatchFailures: (): Promise<Record<string, string[]>> => ipcRenderer.invoke(IPC.GET_PATCH_FAILURES),
+    callNative: (plugin: string, fn: string, args: unknown[]): Promise<any> => ipcRenderer.invoke(IPC.CALL_NATIVE, plugin, fn, args),
     relaunch: () => ipcRenderer.invoke(IPC.RELAUNCH),
 };
 export type MedalModNative = typeof MedalModNative;

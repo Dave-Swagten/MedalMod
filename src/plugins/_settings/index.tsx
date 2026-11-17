@@ -1,5 +1,9 @@
 import { getSettingsUI, type SettingsUI } from "../../renderer/medal.ts";
-import definePlugin, { type Plugin } from "../../shared/definePlugin.ts";
+import { DOCS_URL } from "../../shared/constants.ts";
+import definePlugin, { needsRestart, type Plugin } from "../../shared/definePlugin.ts";
+
+// Medal's own bridge to its main process (exposed by Medal's preload)
+declare const MedalIPC: any;
 
 // set by route() before either page renders
 let UI: SettingsUI;
@@ -33,17 +37,20 @@ const FolderButton = ({ folder, label }: { folder: "plugins" | "themes"; label: 
 function PluginsPage() {
     const { useEffect, useReducer, useState } = MedalMod.React;
     const [, rerender] = useReducer((x: number) => x + 1, 0);
-    const [needsRestart, setNeedsRestart] = useState(false);
+    const [restartPending, setRestartPending] = useState(false);
     const [failures, setFailures] = useState({} as Record<string, string[]>);
 
     useEffect(() => { MedalModNative.getPatchFailures().then(setFailures); }, []);
 
-    const toggle = (p: Plugin) => {
-        const enabled = !MedalMod.isEnabled(p);
+    // a plugin with native code waiting for the user to confirm the warning
+    const [confirming, setConfirming] = useState(null as Plugin | null);
+
+    useEffect(() => { MedalModNative.getPatchFailures().then(setFailures); }, []);
+
+    const setEnabled = (p: Plugin, enabled: boolean) => {
         MedalMod.settings.plugins[p.name] = { enabled };
         MedalMod.saveSettings();
-        // patches are applied when Medal's files load, so only a restart adds or removes them
-        if (p.patches?.length) setNeedsRestart(true);
+        if (needsRestart(p)) setRestartPending(true);
         else try {
             enabled ? p.start?.() : p.stop?.();
         } catch (e) {
@@ -52,15 +59,25 @@ function PluginsPage() {
         rerender();
     };
 
+    const toggle = (p: Plugin) => {
+        const enabled = !MedalMod.isEnabled(p);
+        if (enabled && p.native) setConfirming(p);
+        else setEnabled(p, enabled);
+    };
+
     const row = (p: Plugin) => {
         const failed = failures[p.name]?.length;
         return (
             <SettingRow
                 key={p.name}
                 id={`medalmod-plugin-${p.name}`}
-                title={p.name}
+                title={<span className="inline-flex items-center gap-1.5">
+                    {p.name}
+                    {p.native && <UI.Icon shape="warning-filled" size={16} className="text-danger-500" aria-label="Runs custom code" />}
+                </span>}
                 description={<>
                     {p.description}
+                    {p.native && <span className="block text-danger-500">Runs its own code on your PC, outside Medal's window.</span>}
                     {!!failed && <span className="block text-danger-500">{failed} patch{failed > 1 ? "es" : ""} didn't apply on this Medal version, so this plugin may not work.</span>}
                 </>}
             >
@@ -79,7 +96,7 @@ function PluginsPage() {
                 title="Plugins"
                 description="Turn MedalMod plugins on or off. Plugins that change Medal's code apply after a restart."
             />
-            {needsRestart && (
+            {restartPending && (
                 <UI.Section header={<SectionHeader title="Restart required" />}>
                     <SettingRow id="medalmod-restart" title="Restart Medal to apply your plugin changes.">
                         <UI.Button variant="primary" size="medium" onClick={() => MedalModNative.relaunch()}>Restart Medal</UI.Button>
@@ -94,6 +111,26 @@ function PluginsPage() {
                     ? user.map(row)
                     : <UI.RowDescription>Put plugin .js files in the plugins folder and restart Medal to load them.</UI.RowDescription>}
             </UI.Section>
+            {confirming && (
+                <UI.ConfirmDialog
+                    headerLabel={`Enable ${confirming.name}?`}
+                    // Medal's dialog grows to fit its text; keep the warning readable
+                    subHeaderLabel={<span style={{ display: "block", maxWidth: "28rem" }}>
+                        This plugin runs its own code on your PC, outside Medal's window. It gets the same access as Medal itself:
+                        it can read and change your files, start programs and use your network. Only enable it if you trust where it came from.
+                    </span>}
+                    cancelLabel="Cancel"
+                    confirmLabel="Enable anyway"
+                    onClose={() => setConfirming(null)}
+                    onConfirm={() => { setEnabled(confirming, true); setConfirming(null); }}
+                >
+                    <p className="text-center text-sm text-foreground-300">
+                        {"Learn more about plugins in the "}
+                        {/* a normal link would navigate Medal's own window */}
+                        <a href={DOCS_URL} className="text-brand-primary-400 hover:underline" onClick={(e: any) => { e.preventDefault(); MedalIPC.openExternal(DOCS_URL); }}>MedalMod docs</a>.
+                    </p>
+                </UI.ConfirmDialog>
+            )}
         </UI.Page>
     );
 }
@@ -131,9 +168,7 @@ function ThemesPage() {
             <UI.Header
                 icon={<UI.Icon shape="color-picker" size={64} className="text-foreground-500" />}
                 title="Themes"
-                description={MedalMod.isEnabled(themes)
-                    ? "Restyle Medal with theme files and your own CSS. Changes apply live."
-                    : "The Themes plugin is turned off, so nothing here is applied. Turn it on under Plugins."}
+                description="Restyle Medal with theme files and your own CSS. Changes apply live."
             />
             <UI.Section header={<SectionHeader title="Theme files"><FolderButton folder="themes" label="Open themes folder" /></SectionHeader>}>
                 {files?.length

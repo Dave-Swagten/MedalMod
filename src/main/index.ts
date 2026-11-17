@@ -5,6 +5,7 @@ import { dirname, join } from "path";
 
 import { patchedProtocol } from "./filePatcher.ts";
 import "./ipc.ts";
+import "./nativePlugins.ts";
 import { hookUpdates } from "./updateHook.ts";
 
 console.log("[MedalMod] Starting up...");

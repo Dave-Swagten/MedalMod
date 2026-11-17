@@ -11,6 +11,7 @@ export const IPC = {
     THEMES_CHANGED: "MedalMod:themesChanged",
     OPEN_FOLDER: "MedalMod:openFolder",
     GET_PATCH_FAILURES: "MedalMod:getPatchFailures",
+    CALL_NATIVE: "MedalMod:callNative",
     RELAUNCH: "MedalMod:relaunch",
 } as const;
 

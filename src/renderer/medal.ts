@@ -28,8 +28,8 @@ export async function getMedal(): Promise<any> {
 let settingsUI: ReturnType<typeof loadSettingsUI> | undefined;
 
 async function loadSettingsUI() {
-    const [config, row, header, toggle, button, icon] = await Promise.all(
-        ["SettingConfig", "SettingRow", "SettingHeader", "SettingsSwitch", "MedalButton", "icon-assets-provider"].map(loadChunk)
+    const [config, row, header, toggle, button, icon, confirm] = await Promise.all(
+        ["SettingConfig", "SettingRow", "SettingHeader", "SettingsSwitch", "MedalButton", "icon-assets-provider", "ConfirmationDialog"].map(loadChunk)
     );
     return {
         Page: findExport(config, "max-w-5xl"),
@@ -43,6 +43,8 @@ async function loadSettingsUI() {
         Switch: findExport(toggle, "onCheckedChange"),
         Button: findExport(button, '"button"'),
         Icon: findExport(icon, "data-shape"),
+        /** Medal's "Are you sure?" modal: headerLabel, subHeaderLabel, confirmLabel, cancelLabel, onConfirm, onClose, children */
+        ConfirmDialog: findExport(confirm, "confirmation-confirm-button"),
     };
 }
 

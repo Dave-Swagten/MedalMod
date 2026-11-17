@@ -39,7 +39,8 @@ async function reloadThemes() {
 export default definePlugin({
     name: "Themes",
     description: "Applies the themes you enable (MedalMod > Themes) and your QuickCSS, reloading live when the files change",
-    enabledByDefault: true,
+    // the Themes page is the on/off switch for each theme, so the plugin itself is always on
+    required: true,
     start() {
         if (!hooked) {
             hooked = true;

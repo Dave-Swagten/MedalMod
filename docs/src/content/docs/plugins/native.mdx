@@ -1,0 +1,110 @@
+---
+title: Native Code
+description: Run plugin code in Medal's main process, with full access to the PC.
+sidebar:
+    order: 4
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Most plugins only need [patches](/plugins/patches/) and code in Medal's window. Some things can't be done from a window, though: reading any file on disk, running programs, changing how Medal talks to the network, or hooking into Electron itself. For those, a plugin can include **native code**, which runs in Medal's main process with full Node.js access.
+
+## Native code is powerful, and dangerous
+
+Native code can do anything Medal itself can do on your PC: read and change your files, start programs, and use your network. That's what makes it fun, and it's also why MedalMod treats these plugins differently:
+
+- Plugins with native code show a red warning icon on the Plugins page, with the line *Runs its own code on your PC, outside Medal's window.*
+- Turning one on opens a confirmation dialog. The plugin stays off unless you click **Enable anyway**.
+- Native functions refuse to run while their plugin is turned off.
+
+<Aside type="caution" title="Only enable plugins you trust">
+A plugin with native code is as powerful as any program you download. Read its code, or only use plugins from people you trust.
+</Aside>
+
+## Adding native code
+
+Put a `native` object in your plugin:
+
+```js title="nativeHello.js"
+definePlugin({
+    name: "NativeHello",
+    description: "Asks Medal's main process for some system info and logs it in the console",
+    native: {
+        // runs in Medal's main process when Medal starts
+        start() {
+            console.log("[NativeHello] hello from Medal's main process");
+        },
+        // callable from the window as this.native.systemInfo()
+        systemInfo() {
+            const os = require("os");
+            return {
+                cpu: os.cpus()[0].model,
+                memoryGB: Math.round(os.totalmem() / 2 ** 30),
+            };
+        },
+    },
+    async start() {
+        // runs in Medal's window
+        console.log("system info:", await this.native.systemInfo());
+    },
+});
+```
+
+There are two kinds of members in `native`:
+
+| Member | Runs | When |
+|---|---|---|
+| `native.start()` | Main process | Once, when Medal starts, before Medal's own code loads. Only if the plugin is turned on. |
+| Any other function | Main process | When your window code calls `this.native.name(...)` |
+
+## Calling native functions
+
+In your plugin's window code, `this.native` (or `MedalMod.plugins.YourPlugin.native`) has the same function names, but each one:
+
+- runs in the main process;
+- **always returns a promise**, so use `await`;
+- receives copies of its arguments and returns a copy of its result. Use plain data: strings, numbers, arrays, objects. Functions, DOM elements and class instances can't cross over.
+
+Errors thrown in a native function reject the promise in the window, so `try`/`catch` works as usual.
+
+## `require` and Node.js
+
+Inside native code, `require` loads Node.js and Electron modules:
+
+```js
+native: {
+    async readTextFile(path) {
+        return require("fs").promises.readFile(path, "utf8");
+    },
+    openInExplorer(path) {
+        require("electron").shell.showItemInFolder(path);
+    },
+},
+```
+
+`require` only exists in the main process. Calling it from window code fails.
+
+## The main process at startup
+
+`native.start()` runs before Medal's code, so Electron's `app` may not be ready yet. Wait for it when you need it:
+
+```js
+native: {
+    start() {
+        const { app, session } = require("electron");
+        app.whenReady().then(() => {
+            session.defaultSession.webRequest.onBeforeRequest({ urls: ["*://*.example.com/*"] }, (details, callback) => {
+                callback({ cancel: true });
+            });
+        });
+    },
+},
+```
+
+## Restarting
+
+Native code is set up when Medal starts, so turning a plugin with native code on or off needs a restart. The Plugins page shows a **Restart Medal** button when that's needed.
+
+## Built-in plugins
+
+Built-in plugins use the same `native` object. Node modules you `require` inside it are left out of the window bundle, so `require("fs")` is fine as long as it's only called from native code.

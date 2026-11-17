@@ -26,6 +26,14 @@ const settings = MedalModNative.getSettings();
 const userPlugins = (globalThis.__medalModUserPlugins ?? []).flatMap(([file, body]) => runUserPlugin(file, body) ?? []);
 const plugins = [...builtinPlugins, ...userPlugins];
 
+// native code lives in the main process; here each native function becomes an IPC call to it
+for (const p of plugins) {
+    if (!p.native) continue;
+    p.native = Object.fromEntries(Object.keys(p.native)
+        .filter(fn => fn !== "start")
+        .map(fn => [fn, (...args: unknown[]) => MedalModNative.callNative(p.name, fn, args)]));
+}
+
 window.MedalMod = {
     plugins: Object.fromEntries(plugins.map(p => [p.name, p])),
     settings,

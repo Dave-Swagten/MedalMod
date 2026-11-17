@@ -23,12 +23,12 @@ DevTools can pretty-print code and add whitespace. Medal's real code is minified
 
 ## An example
 
-The built-in `ExamplePatch` plugin replaces the subtitle of **Settings > Advanced**:
+This plugin replaces the subtitle of **Settings > Advanced** with its own text:
 
 ```js
 definePlugin({
-    name: "ExamplePatch",
-    description: "Example regex patch: replaces the subtitle of Settings > Advanced",
+    name: "AdvancedSubtitle",
+    description: "Replaces the subtitle of Settings > Advanced",
     patches: [{
         find: 'id:"manage-advanced-settings-header-description"',
         replacement: {
@@ -51,8 +51,10 @@ description:(0,e.jsx)(t,{id:"manage-advanced-settings-header-description",defaul
 After the patch, it calls the plugin instead:
 
 ```js
-description:MedalMod.plugins["ExamplePatch"].subtitle()
+description:MedalMod.plugins["AdvancedSubtitle"].subtitle()
 ```
+
+For a bigger, real-world example, see [Example: AdBlock](/plugins/example-adblock/).
 
 ## The `find`
 

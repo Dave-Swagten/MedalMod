@@ -10,7 +10,7 @@ export const userPluginSources = readdirSync(PLUGINS_DIR)
     .flatMap(file => {
         const code = readFileSync(join(PLUGINS_DIR, file), "utf8");
         try {
-            new Function("definePlugin", code);
+            new Function("definePlugin", "require", code);
             return [{ file, code }];
         } catch (e) {
             console.error(`[MedalMod] Skipping user plugin ${file}:`, e);
@@ -18,12 +18,16 @@ export const userPluginSources = readdirSync(PLUGINS_DIR)
         }
     });
 
-/** The same plugins evaluated in the main process, where only their patches are used */
-export const userPlugins = userPluginSources.flatMap(({ file, code }) =>
-    runUserPlugin(file, new Function("definePlugin", code) as any) ?? []
-);
+/**
+ * The same plugins evaluated in the main process, for their patches and native code.
+ * Here they get Node's `require`, so `native` functions can use fs, child_process, electron, ...
+ */
+export const userPlugins = userPluginSources.flatMap(({ file, code }) => {
+    const body = new Function("definePlugin", "require", code);
+    return runUserPlugin(file, define => body(define, require)) ?? [];
+});
 
-/** Script prepended to renderer.js so the renderer can run the same files */
+/** Script prepended to renderer.js so the renderer can run the same files (without `require`) */
 export const userPluginsPrelude = `var __medalModUserPlugins=[${userPluginSources
-    .map(({ file, code }) => `[${JSON.stringify(file)},function(definePlugin){\n${code}\n}]`)
+    .map(({ file, code }) => `[${JSON.stringify(file)},function(definePlugin,require){\n${code}\n}]`)
     .join(",")}];\n`;

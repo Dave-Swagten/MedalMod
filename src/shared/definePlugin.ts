@@ -10,9 +10,20 @@ export interface Plugin {
     patches?: Patch[];
     start?(): void;
     stop?(): void;
+    /**
+     * Code that runs in Medal's main process (Node.js), with full access to the PC.
+     * `start` runs when Medal starts; every other function can be called from the window
+     * as `this.native.name(...args)`, which returns a promise. Toggling needs a restart.
+     */
+    native?: NativeCode;
     /** Loaded from %APPDATA%\MedalMod\plugins rather than built in */
     userPlugin?: boolean;
     [key: string]: any;
+}
+
+export interface NativeCode {
+    start?(): void;
+    [fn: string]: ((...args: any[]) => any) | undefined;
 }
 
 export interface Settings {
@@ -31,9 +42,12 @@ export function isEnabled(plugin: Plugin, settings: Settings) {
     return plugin.required || (settings.plugins[plugin.name]?.enabled ?? plugin.enabledByDefault ?? false);
 }
 
+/** Patches and native code are set up when Medal starts, so turning those plugins on or off needs a restart */
+export const needsRestart = (plugin: Plugin) => !!(plugin.patches?.length || plugin.native);
+
 /**
  * Runs a drop-in plugin file, which calls `definePlugin({...})` once.
- * `body` is the file wrapped as `function (definePlugin) { <file> }`.
+ * `body` is the file wrapped as `function (definePlugin, require) { <file> }`; `require` only exists in the main process.
  */
 export function runUserPlugin(file: string, body: (define: (p: Plugin) => void) => void): Plugin | undefined {
     let plugin: Plugin | undefined;

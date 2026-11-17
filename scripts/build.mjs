@@ -1,5 +1,10 @@
 import { execFileSync } from "child_process";
 import * as esbuild from "esbuild";
+import { builtinModules } from "module";
+
+// plugin files are bundled into the renderer too; their native code may require() Node modules,
+// which only ever runs in the main process
+const nodeModules = ["electron", ...builtinModules, ...builtinModules.map(m => `node:${m}`)];
 
 const shared = {
     bundle: true,
@@ -15,7 +20,7 @@ const node = { ...shared, platform: "node", format: "cjs", target: "node22", ext
 const configs = [
     { ...node, entryPoints: ["src/main/index.ts"], outfile: "dist/main.js" },
     { ...node, entryPoints: ["src/preload.ts"], outfile: "dist/preload.js" },
-    { ...shared, platform: "browser", format: "iife", target: "chrome130", entryPoints: ["src/renderer/index.ts"], outfile: "dist/renderer.js" },
+    { ...shared, platform: "browser", format: "iife", target: "chrome130", external: nodeModules, entryPoints: ["src/renderer/index.ts"], outfile: "dist/renderer.js" },
 ];
 
 if (process.argv.includes("--watch")) {

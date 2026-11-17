@@ -73,10 +73,10 @@ There are two kinds of plugins. Both use exactly the same plugin object.
         Then add it to the list in `src/plugins/index.ts`:
 
         ```ts title="src/plugins/index.ts" ins={2,4}
-        import examplePatch from "./examplePatch/index.ts";
+        import adBlock from "./adBlock/index.ts";
         import helloWorld from "./helloWorld/index.ts";
 
-        export default [core, settings, themes, examplePatch, helloWorld] as Plugin[];
+        export default [core, settings, themes, adBlock, helloWorld] as Plugin[];
         ```
     </TabItem>
 </Tabs>
@@ -92,6 +92,7 @@ Restart Medal, turn the plugin on in **Settings > MedalMod > Plugins**, and look
 | `start()` | function | Runs in Medal's window when the plugin is enabled at startup, or when the user turns it on. |
 | `stop()` | function | Runs when the user turns the plugin off. Undo whatever `start()` did. |
 | `patches` | `Patch[]` | Changes to Medal's code. See [Patches](/plugins/patches/). |
+| `native` | object | Code that runs in Medal's main process, with full access to the PC. See [Native Code](/plugins/native/). |
 | `enabledByDefault` | `boolean` | Turn the plugin on for users who haven't touched its switch. Default `false`. |
 | `required` | `boolean` | Always on and hidden from the settings page. Meant for MedalMod's own core plugins. |
 
@@ -100,10 +101,13 @@ You can add any other properties and methods you like. They are reachable from p
 ## When code runs
 
 - **`start()` / `stop()`** run in Medal's window, the same place as Medal's interface. You have the DOM, `window` and every browser API, but no Node.js APIs like `fs`.
-- **`patches`** are read in Medal's main process when MedalMod starts. Turning a plugin with patches on or off takes effect after a restart; the Plugins page shows a **Restart Medal** button when that's needed. Plugins without patches turn on and off immediately.
+- **`patches`** are read in Medal's main process when MedalMod starts.
+- **`native`** code runs in Medal's main process. See [Native Code](/plugins/native/).
+
+Turning a plugin with patches or native code on or off takes effect after a restart; the Plugins page shows a **Restart Medal** button when that's needed. Other plugins turn on and off immediately.
 
 :::caution
-Your plugin file is also evaluated in Medal's main process, where there is no `window` or `document`, to read its `patches`. Keep DOM and React code inside functions like `start()`, never at the top level of the file.
+Your plugin file is also evaluated in Medal's main process, where there is no `window` or `document`, to read its `patches` and `native` code. Keep DOM and React code inside functions like `start()`, never at the top level of the file.
 :::
 
 ## The `MedalMod` global
