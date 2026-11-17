@@ -1,0 +1,98 @@
+---
+title: Finding Code
+description: Use DevTools to find the Medal code you want to patch or reuse.
+sidebar:
+    order: 2
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+Most plugins start with a question like *"where does Medal render this button?"* The answer is always somewhere in Medal's [chunks](/medal-code/#medals-interface-code), and DevTools is how you find it.
+
+## Opening DevTools
+
+Medal doesn't open DevTools on its own, but you can attach Chrome's DevTools to it.
+
+<Steps>
+
+1. Quit Medal (tray icon > **Quit**).
+
+2. Start Medal with remote debugging turned on. In a terminal:
+
+    ```sh
+    "%LOCALAPPDATA%\Medal\current\Medal.exe" --remote-debugging-port=9222
+    ```
+
+3. In Chrome or Edge, open `chrome://inspect`. Under **Remote Target**, find the target whose URL ends in `renderer.min.html` and click **inspect**.
+
+</Steps>
+
+You now have the full DevTools for Medal's window: the console, the element inspector, sources and the network panel.
+
+:::caution
+While the debugging port is open, any program on your PC can control Medal. Restart Medal normally when you're done.
+:::
+
+To debug MedalMod's code in the main process as well, add `--inspect=9229`. Then use **Open dedicated DevTools for Node** on the same `chrome://inspect` page.
+
+## Searching by text
+
+The quickest way in is text you can see on screen.
+
+<Steps>
+
+1. Open the **Sources** panel and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> to search all loaded files.
+
+2. Search for text that appears in the UI, for example `Watch your step there`.
+
+3. You'll get results in two kinds of files:
+    - a `chunks/renderer-<language>.js` file, which only holds translations;
+    - the chunk that actually renders the text. That's the one you want.
+
+4. Click the result, then the `{}` button at the bottom of the editor to pretty-print the code and make it readable.
+
+</Steps>
+
+:::note
+Search only finds code in chunks that are already loaded. Open the part of Medal you're interested in first, so its chunk loads.
+:::
+
+Interface text usually appears together with a translation ID, like `id:"manage-advanced-settings-header-description"`. These IDs make excellent [`find`](/plugins/patches/#the-find) strings.
+
+## Inspecting elements
+
+Medal has no right-click "Inspect", but the element picker in DevTools does the same job:
+
+<Steps>
+
+1. In the **Elements** panel, click the picker icon (top left) and then the element in Medal's window.
+
+2. Look at its classes and attributes. Distinctive ones, like a `data-shape="…"` on an icon or a long class list, can be searched for in **Sources** to find the component that renders it.
+
+</Steps>
+
+## Trying code in the console
+
+In the **Console** you can call everything MedalMod offers, which is handy before you write a plugin:
+
+```js
+// list the loaded plugins
+Object.keys(MedalMod.plugins);
+
+// load a chunk and look at its exports
+const mod = await MedalMod.loadChunk("SettingRow");
+mod;
+
+// check that a findExport snippet picks the right component
+MedalMod.findExport(mod, "handler");
+```
+
+## From found code to a patch
+
+Once you've found the code:
+
+1. Pick a `find`: a stable string close to your target that appears in that chunk only.
+2. Copy the minified code (not the pretty-printed version) around your target, and turn it into a `match`, replacing minified names with `\i`.
+3. Test the regex in the console against the file's text before putting it in a plugin.
+
+Then follow [Patches](/plugins/patches/) to finish the plugin.

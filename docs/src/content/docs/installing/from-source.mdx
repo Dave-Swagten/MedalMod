@@ -1,0 +1,95 @@
+---
+title: Building from Source
+description: Set up MedalMod for development.
+sidebar:
+    order: 3
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+You need a development setup to write built-in plugins or work on MedalMod itself. For [drop-in plugins](/plugins/#built-in-vs-drop-in) and themes, the normal install is enough.
+
+## Prerequisites
+
+Install these and make sure they are on your PATH:
+
+- [git](https://git-scm.com/downloads)
+- [Node.js](https://nodejs.org/en/download/) 22 or newer
+- The [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), which builds the patcher
+
+Check that all three work:
+
+```sh
+git --version
+node --version
+dotnet --version
+```
+
+## Getting the code
+
+<Steps>
+
+1. Clone the repository and open the folder:
+
+    ```sh
+    git clone https://github.com/Dave-Swagten/MedalMod
+    cd MedalMod
+    ```
+
+2. Install the dependencies:
+
+    ```sh
+    npm install
+    ```
+
+3. Build MedalMod and the patcher:
+
+    ```sh
+    npm run build
+    ```
+
+    This writes MedalMod to `dist/` and the patcher to `release/MedalModPatcher.exe`.
+
+4. Quit Medal (tray icon > **Quit**), then install your build:
+
+    ```sh
+    npm run inject
+    ```
+
+    This installs MedalMod so that Medal loads it straight from your `dist/` folder.
+
+</Steps>
+
+## The development loop
+
+```sh
+npm run watch
+```
+
+`watch` rebuilds `dist/` every time you save a file. Restart Medal to load the new build. **Settings > MedalMod > Plugins** has a restart button once you change a plugin, or quit Medal from the tray and start it again.
+
+Other useful commands:
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Build MedalMod and the patcher once |
+| `npm run inject` | Install MedalMod from your `dist/` folder |
+| `npm run uninject` | Remove MedalMod from Medal |
+| `npm test` | Run the patch engine tests |
+| `npm run typecheck` | Check the TypeScript types |
+
+:::note
+`npm run inject` remembers your `dist/` folder, so the automatic repair after a Medal update keeps using your development build. To go back to the build inside the patcher, open `release\MedalModPatcher.exe` and click **Install**.
+:::
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `src/main/` | Code that runs in Medal's main (Node.js) process: loading Medal, patching files, the update hook |
+| `src/preload.ts` | Bridge between the main process and Medal's window |
+| `src/renderer/` | Code that runs in Medal's window: the plugin manager and the helpers for Medal's components |
+| `src/plugins/` | Built-in plugins |
+| `src/shared/` | Code used by both sides, such as the patch engine |
+| `patcher/` | MedalModPatcher (C#, .NET 8) |
+| `docs/` | This website |

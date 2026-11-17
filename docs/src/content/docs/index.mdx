@@ -1,0 +1,35 @@
+---
+title: Welcome to MedalMod
+description: Everything about installing MedalMod and building plugins and themes for Medal.
+template: splash
+hero:
+    tagline: Plugins, themes and code patches for the Medal desktop app.
+    image:
+        file: ../../assets/logo.svg
+    actions:
+        - text: Get Started
+          link: /intro/
+          icon: right-arrow
+          variant: primary
+        - text: Install MedalMod
+          link: /installing/
+          icon: download
+          variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+<CardGrid stagger>
+    <Card title="RegExp code patches" icon="pencil">
+        Rewrite Medal's own code as it loads, with small regular expressions instead of fragile monkey patches.
+    </Card>
+    <Card title="Medal's own UI" icon="puzzle">
+        Build settings pages from Medal's real components: headers, section cards, rows, switches and buttons.
+    </Card>
+    <Card title="Drop-in plugins & themes" icon="document">
+        Put a `.js` plugin or a `.css` theme in a folder and turn it on from Medal's settings. No build step needed.
+    </Card>
+    <Card title="Survives Medal updates" icon="random">
+        MedalMod repairs itself after every Medal update, and your settings, plugins and themes are never touched.
+    </Card>
+</CardGrid>

@@ -9,6 +9,7 @@
         "watch": "node scripts/build.mjs --watch",
         "test": "node --test test/",
         "typecheck": "tsc -p .",
+        "docs": "npm --prefix docs run dev",
         "patcher": "release\\MedalModPatcher.exe",
         "inject": "release\\MedalModPatcher.exe --install --dev-dist dist",
         "uninject": "release\\MedalModPatcher.exe --uninstall"

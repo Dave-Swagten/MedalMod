@@ -1,0 +1,64 @@
+---
+title: Installing MedalMod
+description: Install, repair and uninstall MedalMod with the patcher.
+sidebar:
+    order: 1
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+MedalMod is installed with **MedalModPatcher**, a small Windows app that sets up MedalMod in your Medal install.
+
+## Requirements
+
+- Windows 10 or 11 with the [Medal desktop app](https://medal.tv/download) installed
+- The [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (the patcher needs it; Medal doesn't)
+
+## Installing
+
+<Steps>
+
+1. Get `MedalModPatcher.exe`.
+
+2. Run it. The window shows where Medal is installed and whether MedalMod is installed.
+
+3. Click **Install**. If Medal is running, the patcher asks to close it first and starts it again when it's done.
+
+4. In Medal, open **Settings**. You'll find a new **MedalMod** category at the bottom of the sidebar, with **Plugins** and **Themes** pages.
+
+</Steps>
+
+## Repairing and uninstalling
+
+| Button | What it does |
+|---|---|
+| **Repair** | Reinstalls MedalMod. Use it if Medal was reinstalled, or if something looks broken. It's always safe to click. |
+| **Uninstall** | Removes MedalMod and puts Medal back exactly as it was. Your settings, plugins and themes are kept unless you tick **Also delete my settings, plugins and themes**. |
+
+## Medal updates
+
+Medal updates often, and every update replaces Medal's whole install folder. You don't need to do anything about it:
+
+- MedalMod notices when Medal is about to update and lets the patcher take over.
+- The patcher waits for the update to finish, repairs MedalMod, and starts Medal again.
+
+If you ever reinstall Medal from scratch, run the patcher and click **Repair**.
+
+:::tip
+If MedalMod can't load for any reason, Medal still starts, just without MedalMod. The **MedalMod** category in settings is missing when that happens. Running **Repair** fixes it.
+:::
+
+## Where your files live
+
+Everything MedalMod stores is in `%APPDATA%\MedalMod`, outside Medal's folder, so updates and reinstalls never touch it:
+
+| Path | Contents |
+|---|---|
+| `settings.json` | Which plugins and themes are turned on |
+| `quickCss.css` | Your QuickCSS |
+| `themes\` | Theme files (`.css`) |
+| `plugins\` | Drop-in plugins (`.js`) |
+| `MedalModPatcher.exe` | A copy of the patcher, used to repair MedalMod after Medal updates |
+| `patcher.log` | What the patcher did and when |
+
+Paste `%APPDATA%\MedalMod` into the Explorer address bar to open the folder, or use the **Open MedalMod folder** link in the patcher.

@@ -1,0 +1,122 @@
+---
+title: Basic Plugin Setup
+description: The structure of a MedalMod plugin.
+sidebar:
+    order: 1
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## What you should know
+
+- JavaScript (and TypeScript for built-in plugins)
+- Basic regular expressions, if you want to [patch Medal's code](/plugins/patches/)
+- Basic React, if you want to build UI
+- How to use the browser DevTools (see [Finding Code](/medal-code/find-code/))
+
+## Built-in vs drop-in
+
+There are two kinds of plugins. Both use exactly the same plugin object.
+
+<Tabs syncKey="plugin-kind">
+    <TabItem label="Drop-in plugin">
+        A single `.js` file in `%APPDATA%\MedalMod\plugins`. No build step, no source checkout. It can't `import` anything, but every MedalMod helper is available on the global `MedalMod` object.
+
+        Best for: trying ideas quickly, and sharing a plugin with others.
+    </TabItem>
+    <TabItem label="Built-in plugin">
+        A folder in `src/plugins/` of the MedalMod source, bundled into MedalMod when you build it. Written in TypeScript or TSX and can import from the rest of MedalMod. Needs a [source setup](/installing/from-source/).
+
+        Best for: plugins that should ship with MedalMod.
+    </TabItem>
+</Tabs>
+
+## Your first plugin
+
+<Tabs syncKey="plugin-kind">
+    <TabItem label="Drop-in plugin">
+        Create `%APPDATA%\MedalMod\plugins\helloWorld.js`:
+
+        ```js title="helloWorld.js"
+        definePlugin({
+            name: "HelloWorld",
+            description: "Logs a greeting when Medal starts",
+            start() {
+                console.log("Hello from MedalMod!");
+            },
+            stop() {
+                console.log("Bye!");
+            },
+        });
+        ```
+
+        `definePlugin` is passed to your file by MedalMod. Call it exactly once.
+    </TabItem>
+    <TabItem label="Built-in plugin">
+        Create `src/plugins/helloWorld/index.ts`:
+
+        ```ts title="src/plugins/helloWorld/index.ts"
+        import definePlugin from "../../shared/definePlugin.ts";
+
+        export default definePlugin({
+            name: "HelloWorld",
+            description: "Logs a greeting when Medal starts",
+            start() {
+                console.log("Hello from MedalMod!");
+            },
+            stop() {
+                console.log("Bye!");
+            },
+        });
+        ```
+
+        Then add it to the list in `src/plugins/index.ts`:
+
+        ```ts title="src/plugins/index.ts" ins={2,4}
+        import examplePatch from "./examplePatch/index.ts";
+        import helloWorld from "./helloWorld/index.ts";
+
+        export default [core, settings, themes, examplePatch, helloWorld] as Plugin[];
+        ```
+    </TabItem>
+</Tabs>
+
+Restart Medal, turn the plugin on in **Settings > MedalMod > Plugins**, and look for the message in the [DevTools console](/medal-code/find-code/#opening-devtools).
+
+## Plugin fields
+
+| Field | Type | Description |
+|---|---|---|
+| `name` | `string` | **Required.** Unique name, shown in settings and used as the settings key. Use PascalCase. |
+| `description` | `string` | **Required.** One sentence shown under the name in settings. |
+| `start()` | function | Runs in Medal's window when the plugin is enabled at startup, or when the user turns it on. |
+| `stop()` | function | Runs when the user turns the plugin off. Undo whatever `start()` did. |
+| `patches` | `Patch[]` | Changes to Medal's code. See [Patches](/plugins/patches/). |
+| `enabledByDefault` | `boolean` | Turn the plugin on for users who haven't touched its switch. Default `false`. |
+| `required` | `boolean` | Always on and hidden from the settings page. Meant for MedalMod's own core plugins. |
+
+You can add any other properties and methods you like. They are reachable from patches as [`$self`](/plugins/patches/#the-replace) and from other code as `MedalMod.plugins.YourPlugin`.
+
+## When code runs
+
+- **`start()` / `stop()`** run in Medal's window, the same place as Medal's interface. You have the DOM, `window` and every browser API, but no Node.js APIs like `fs`.
+- **`patches`** are read in Medal's main process when MedalMod starts. Turning a plugin with patches on or off takes effect after a restart; the Plugins page shows a **Restart Medal** button when that's needed. Plugins without patches turn on and off immediately.
+
+:::caution
+Your plugin file is also evaluated in Medal's main process, where there is no `window` or `document`, to read its `patches`. Keep DOM and React code inside functions like `start()`, never at the top level of the file.
+:::
+
+## The `MedalMod` global
+
+In Medal's window, `MedalMod` gives you:
+
+| Property | Description |
+|---|---|
+| `MedalMod.plugins` | All plugins by name, including yours |
+| `MedalMod.settings` | The current settings (`plugins`, `enabledThemes`) |
+| `MedalMod.isEnabled(plugin)` | Whether a plugin is turned on |
+| `MedalMod.saveSettings()` | Save `MedalMod.settings` to disk |
+| `MedalMod.React` | Medal's own React. See [Medal's UI](/plugins/medal-ui/) |
+| `MedalMod.loadChunk(name)` | Load one of Medal's code chunks |
+| `MedalMod.findExport(module, ...snippets)` | Find an export by a piece of its code |
+| `MedalMod.getSettingsUI()` | Medal's settings page components |

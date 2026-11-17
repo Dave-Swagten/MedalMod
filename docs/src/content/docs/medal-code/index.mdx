@@ -1,0 +1,65 @@
+---
+title: How Medal's Code Is Structured
+description: Electron, the main process, and Medal's code chunks.
+sidebar:
+    order: 1
+---
+
+To patch Medal well, it helps to know what you're patching.
+
+## Electron: two kinds of process
+
+Medal is an [Electron](https://www.electronjs.org) app. Like every Electron app, it runs code in two places:
+
+| | Main process | Renderer (Medal's window) |
+|---|---|---|
+| **Runs** | Node.js | A Chromium browser page |
+| **Does** | Windows, the tray, updates, talking to the recorder | Everything you see: the React interface |
+| **MedalMod there** | Starts first, loads Medal, applies patches to files | Runs plugins' `start()`/`stop()`, applies themes |
+
+Plugins work in the renderer, and their `patches` change renderer code.
+
+## Medal's interface code
+
+Medal's interface is built with [Vite](https://vite.dev), which splits it into many JavaScript files:
+
+- `renderer.min.js`: the entry point, including the app's routes
+- `chunks/renderer-<Name>.js`: hundreds of chunks, one or a few per feature, component or library
+
+The chunks are ES modules that import each other. A few examples:
+
+| Chunk | Contains |
+|---|---|
+| `renderer-react.production.js` | React |
+| `renderer-SettingsLayout.js` | The settings page layout and its sidebar |
+| `renderer-SettingRow.js` | The row component used on every settings page |
+| `renderer-Advanced.js` | The **Advanced** settings page |
+
+Many chunks load only when you first open the feature they belong to. For example, a settings page's chunk loads when you first open that page.
+
+## What changes between Medal versions
+
+Medal's code is minified: unnecessary whitespace is removed and local names are shortened to one or two letters.
+
+| Stays the same across updates | Changes with every build |
+|---|---|
+| Chunk file names (`renderer-SettingRow.js`) | Local variable and function names (`e`, `t`, `aP`) |
+| Strings, translation IDs and class names | The names chunks export their contents under (`t`, `n`, `a`) |
+| Property names (`onCheckedChange`, `handler`) | The order of chunks inside the app |
+
+This is why MedalMod's APIs avoid names:
+
+- Patches use a [`find`](/plugins/patches/#the-find) string to pick a file and [`\i`](/plugins/patches/#i-minified-identifiers) for minified names.
+- [`findExport`](/plugins/medal-ui/#any-other-component) picks an export by a piece of its code, not by its exported name.
+
+Build on the left column, and your plugin survives most Medal updates.
+
+## How patches are applied
+
+Medal loads its interface files from its install folder. MedalMod sits in between: when the window requests `renderer.min.js` or a `chunks/renderer-*.js` file, MedalMod:
+
+1. reads the original file;
+2. applies the patches of every enabled plugin whose `find` appears in it;
+3. hands the patched file to the window.
+
+Medal's files on disk are never changed. Turn a plugin off and restart, and Medal gets the original code again.

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MedalMod">
+  <!-- ribbon -->
+  <path d="M20 4h10l6 16h-10z" fill="#8bb52a"/>
+  <path d="M44 4H34l-6 16h10z" fill="#b8e63c"/>
+  <!-- medal -->
+  <circle cx="32" cy="38" r="21" fill="#b8e63c"/>
+  <circle cx="32" cy="38" r="15.5" fill="#121212"/>
+  <!-- wrench-ish plug: two prongs = "mod" -->
+  <rect x="25.5" y="29" width="4" height="9" rx="1.5" fill="#b8e63c"/>
+  <rect x="34.5" y="29" width="4" height="9" rx="1.5" fill="#b8e63c"/>
+  <path d="M22.5 37h19v3a9.5 9.5 0 0 1-19 0z" fill="#b8e63c"/>
+  <rect x="30" y="48" width="4" height="4.5" rx="1" fill="#b8e63c"/>
+</svg>

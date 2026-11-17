@@ -1,0 +1,132 @@
+---
+title: Patches
+description: Change Medal's code with RegExp replacements.
+sidebar:
+    order: 2
+---
+
+Patches are [regular expression](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions) replacements that MedalMod applies to Medal's JavaScript while Medal loads it. They let you change Medal's code in any way: remove a check, insert a call to your own code, or replace a component.
+
+If you don't know regular expressions yet, learn the basics first. You'll need groups and escaping.
+
+Before writing a patch, read [How Medal's code is structured](/medal-code/).
+
+Writing a patch takes three steps:
+
+1. Find the code you want to change. See [Finding Code](/medal-code/find-code/).
+2. Pick a [**`find`**](#the-find): a string that appears in the file you want to patch.
+3. Write a [**`match`**](#the-match) and a [**`replace`**](#the-replace).
+
+:::caution
+DevTools can pretty-print code and add whitespace. Medal's real code is minified and has **no** unnecessary whitespace, so never put whitespace in a `find` or `match` that isn't in the minified code.
+:::
+
+## An example
+
+The built-in `ExamplePatch` plugin replaces the subtitle of **Settings > Advanced**:
+
+```js
+definePlugin({
+    name: "ExamplePatch",
+    description: "Example regex patch: replaces the subtitle of Settings > Advanced",
+    patches: [{
+        find: 'id:"manage-advanced-settings-header-description"',
+        replacement: {
+            match: /\(0,\i\.jsx\)\(\i,\{id:"manage-advanced-settings-header-description",defaultMessage:\[.+?\]\}\)/,
+            replace: "$self.subtitle()",
+        },
+    }],
+    subtitle() {
+        return "Patched by MedalMod. Here be even more dragons!";
+    },
+});
+```
+
+The original code renders a translated text component:
+
+```js
+description:(0,e.jsx)(t,{id:"manage-advanced-settings-header-description",defaultMessage:[{type:0,value:"Watch your step there, adventurer! Here be dragons!"}]})
+```
+
+After the patch, it calls the plugin instead:
+
+```js
+description:MedalMod.plugins["ExamplePatch"].subtitle()
+```
+
+## The `find`
+
+The `find` picks which file the patch applies to. MedalMod checks every file Medal loads, and applies the patch to every file whose code contains the `find`. It can be a string or a RegExp, but a string is faster and usually enough.
+
+A good `find`:
+
+- **Appears in only the file you want.** A too-general `find` patches many files. For example, `"text-xl font-bold"` appears in dozens.
+- **Survives Medal updates.** Minified variable names like `e`, `t` or `aP` change with every Medal build. Strings, property names, class names and translation IDs (like `"manage-advanced-settings-header-description"`) usually don't.
+
+:::tip
+Translation IDs appear in Medal's language files too. Including a bit of surrounding code, like `id:"…"` instead of just the ID, keeps the `find` from also matching those.
+:::
+
+## The `match`
+
+The `match` is a RegExp (or a plain string) run on the file the `find` selected. It should match the smallest piece of code you need to change, plus enough around it to be unique.
+
+### `\i`: minified identifiers
+
+Because minified names change between Medal builds, MedalMod adds a special escape: `\i` matches any JavaScript identifier, such as `e`, `aP` or `$t`.
+
+```js
+// matches (0,e.jsx)(t,{  and  (0,s.jsx)(Ae,{  alike
+match: /\(0,\i\.jsx\)\(\i,\{/
+```
+
+Use capture groups when you need the name later: `(\i)`.
+
+### Writing good matches
+
+- Escape special characters: `( ) [ ] { } . * + ? $ ^ | \`
+- Prefer lazy quantifiers (`.+?`) and keep them short, so a match can't run on into unrelated code.
+- Don't depend on the order of object properties unless you have to.
+
+## The `replace`
+
+The `replace` is a string that replaces the matched code. Besides normal JavaScript, it supports:
+
+| Token | Meaning |
+|---|---|
+| `$&` | The whole match. Use it to add code before or after the match without losing it. |
+| `$1`, `$2`, … | The capture groups of your `match` |
+| `$self` | Your plugin object, e.g. `$self.myMethod()` |
+
+Keep replacements small. Put real logic in a method on your plugin and call it with `$self`; it's easier to read, and an error in your method won't break Medal's syntax.
+
+```js
+// add a call before the matched code, keeping the original
+replace: "$self.onOpen($1),$&"
+```
+
+## Multiple replacements and groups
+
+`replacement` can be an array, to change several places in the same file:
+
+```js
+patches: [{
+    find: 'to:"/settings/advanced"',
+    replacement: [
+        { match: /…/, replace: "…" },
+        { match: /…/, replace: "…" },
+    ],
+}],
+```
+
+If the replacements only make sense together, add `group: true`. When any of them stops matching, MedalMod undoes all of them instead of leaving the file half patched.
+
+## When a patch stops matching
+
+After a Medal update, a `match` may no longer find anything. MedalMod then:
+
+- leaves that file as it was, so Medal keeps working;
+- logs `Patch by YourPlugin had no effect` in Medal's console;
+- shows a red warning under your plugin on the Plugins page.
+
+Update the `find` and `match` to fit the new code, and your plugin works again.

@@ -1,0 +1,78 @@
+---
+title: Using Medal's UI
+description: Build interfaces with Medal's own React and components.
+sidebar:
+    order: 3
+---
+
+Medal's interface is a React app. MedalMod gives you Medal's own copy of React and a way to load Medal's components, so what you build looks and behaves exactly like the rest of Medal.
+
+## React
+
+`MedalMod.React` is the React instance Medal uses. Use it for hooks and for creating elements:
+
+```js
+const { createElement: h, useState } = MedalMod.React;
+
+function Counter() {
+    const [count, setCount] = useState(0);
+    return h("button", { onClick: () => setCount(count + 1) }, `Clicked ${count} times`);
+}
+```
+
+Built-in plugins can write JSX in `.tsx` files instead; MedalMod compiles it to `MedalMod.React.createElement`.
+
+:::caution
+Don't bundle your own React. Components from two different copies of React can't be mixed, and hooks break.
+:::
+
+## Medal's settings components
+
+`MedalMod.getSettingsUI()` loads the building blocks of Medal's settings pages and returns them as an object. MedalMod's own Plugins and Themes pages are built from these.
+
+| Component | Props | What it is |
+|---|---|---|
+| `Page` | `children` | The page wrapper, centered with a max width |
+| `Header` | `icon`, `title`, `description` | The big header at the top of a settings page |
+| `Section` | `header`, `children` | A card containing rows |
+| `SectionTitle` | `children` | The bold title of a card |
+| `Row` | `id`, `title`, `description`, `handler` | One setting: text on the left, a control on the right |
+| `RowTitle`, `RowDescription` | `children` | Text for a row's `title` and `description` |
+| `RowHandler` | `children` | Wrapper for the control on the right of a row |
+| `Switch` | `checked`, `onCheckedChange` | Medal's on/off switch |
+| `Button` | `variant`, `size`, `onClick`, `disabled` | Medal's button. Variants include `primary`, `secondary` and `ghost-neutral`; sizes include `medium` and `large` |
+| `Icon` | `shape`, `size`, `className` | One of Medal's icons, e.g. `shape: "settings-filled"` |
+
+It returns a promise, because the components live in chunks Medal may not have loaded yet. Load them once, then render:
+
+```js
+const { createElement: h, useState } = MedalMod.React;
+const UI = await MedalMod.getSettingsUI();
+
+function MySettings() {
+    const [on, setOn] = useState(false);
+    return h(UI.Section, { header: h(UI.SectionTitle, null, "My plugin") },
+        h(UI.Row, {
+            id: "my-plugin-toggle",
+            title: h(UI.RowTitle, null, "Do the thing"),
+            description: h(UI.RowDescription, null, "Explains what the thing does."),
+            handler: h(UI.RowHandler, null, h(UI.Switch, { checked: on, onCheckedChange: setOn })),
+        }),
+    );
+}
+```
+
+## Any other component
+
+The same approach works for anything in Medal's code. Medal splits its code into chunks with stable file names, but the names it exports change with every build. So instead of a name, you describe a piece of the code:
+
+```js
+// chunks/renderer-SettingHeader.js
+const mod = await MedalMod.loadChunk("SettingHeader");
+const Header = MedalMod.findExport(mod, "text-xl font-bold");
+```
+
+- `MedalMod.loadChunk(name)` loads `chunks/renderer-<name>.js` and returns its exports. It's the same module Medal uses, not a copy.
+- `MedalMod.findExport(module, ...snippets)` returns the export whose code contains every snippet. It throws a clear error if nothing matches, for example after Medal changed that component.
+
+Pick snippets the same way as a patch's [`find`](/plugins/patches/#the-find): class names, strings and property names, never minified variable names. See [Finding Code](/medal-code/find-code/) for how to find the right chunk.

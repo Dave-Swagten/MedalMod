@@ -28,6 +28,15 @@ npm run typecheck
 
 Requires Node and the .NET 8 SDK.
 
+## Docs
+
+The full documentation (installing, writing plugins and themes, finding your way around Medal's code) is a Starlight site in [docs/](docs/). Run it locally with:
+
+```
+npm --prefix docs install
+npm run docs
+```
+
 ## How it works
 
 - The patcher renames `resources\app.asar` (and `.unpacked`) to `_app.asar` and writes a two-file loader in `resources\app`. Electron then loads MedalMod's `main.js`, which hands control back to Medal's real code. [patcher/Installer.cs](patcher/Installer.cs)

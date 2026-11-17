@@ -1,0 +1,35 @@
+/* Dark mode: lime accent on near-black, close to Medal's own look */
+:root {
+    --sl-color-accent-low: #26330a;
+    --sl-color-accent: #b8e63c;
+    --sl-color-accent-high: #e4ffa3;
+    --sl-color-white: #ffffff;
+    --sl-color-gray-1: #eeeeee;
+    --sl-color-gray-2: #c2c2c2;
+    --sl-color-gray-3: #8b8b8b;
+    --sl-color-gray-4: #585858;
+    --sl-color-gray-5: #383838;
+    --sl-color-gray-6: #232323;
+    --sl-color-black: #121212;
+}
+
+/* Light mode: a darker green keeps links readable on white */
+:root[data-theme="light"] {
+    --sl-color-accent-low: #e3f5b8;
+    --sl-color-accent: #4b6b00;
+    --sl-color-accent-high: #263800;
+    --sl-color-white: #121212;
+    --sl-color-gray-1: #232323;
+    --sl-color-gray-2: #383838;
+    --sl-color-gray-3: #585858;
+    --sl-color-gray-4: #8b8b8b;
+    --sl-color-gray-5: #c2c2c2;
+    --sl-color-gray-6: #eeeeee;
+    --sl-color-gray-7: #f6f6f6;
+    --sl-color-black: #ffffff;
+}
+
+/* primary buttons on the splash page: dark text on the lime accent */
+:root:not([data-theme="light"]) .sl-link-button.primary {
+    color: #121212;
+}
