@@ -1,0 +1,22 @@
+{
+    "name": "medalmod",
+    "version": "0.1.0",
+    "private": true,
+    "description": "A Vencord-style client mod for the Medal.tv desktop app",
+    "license": "GPL-3.0-or-later",
+    "scripts": {
+        "build": "node scripts/build.mjs",
+        "watch": "node scripts/build.mjs --watch",
+        "test": "node --test test/",
+        "typecheck": "tsc -p .",
+        "patcher": "release\\MedalModPatcher.exe",
+        "inject": "release\\MedalModPatcher.exe --install --dev-dist dist",
+        "uninject": "release\\MedalModPatcher.exe --uninstall"
+    },
+    "devDependencies": {
+        "@types/node": "^24.0.0",
+        "electron": "^38.0.0",
+        "esbuild": "^0.25.0",
+        "typescript": "^5.9.0"
+    }
+}

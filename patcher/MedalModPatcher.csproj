@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MedalModPatcher</RootNamespace>
+    <AssemblyName>MedalModPatcher</AssemblyName>
+    <Version>0.2.0</Version>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- the built mod ships inside the exe; run `npm run build` (esbuild) before publishing -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\dist\main.js;..\dist\preload.js;..\dist\renderer.js" LogicalName="dist/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

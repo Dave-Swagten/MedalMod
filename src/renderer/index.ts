@@ -1,0 +1,40 @@
+import { isEnabled, type Plugin, runUserPlugin, type Settings } from "../shared/definePlugin.ts";
+import type { MedalModNative as Native } from "../preload.ts";
+import builtinPlugins from "../plugins/index.ts";
+
+declare global {
+    var MedalModNative: Native;
+    var MedalMod: {
+        plugins: Record<string, Plugin>;
+        settings: Settings;
+        /** Medal's own React, set by the CoreAPI plugin once its chunk loads */
+        React: any;
+        isEnabled(p: Plugin): boolean;
+        saveSettings(): Promise<void>;
+    };
+    /** Drop-in plugins from %APPDATA%\MedalMod\plugins, prepended to this script by the main process */
+    var __medalModUserPlugins: [string, (definePlugin: (p: Plugin) => void) => void][] | undefined;
+}
+
+const settings = MedalModNative.getSettings();
+const userPlugins = (globalThis.__medalModUserPlugins ?? []).flatMap(([file, body]) => runUserPlugin(file, body) ?? []);
+const plugins = [...builtinPlugins, ...userPlugins];
+
+window.MedalMod = {
+    plugins: Object.fromEntries(plugins.map(p => [p.name, p])),
+    settings,
+    React: null,
+    isEnabled: p => isEnabled(p, settings),
+    saveSettings: () => MedalModNative.setSettings(settings),
+};
+
+for (const p of plugins) {
+    if (!isEnabled(p, settings)) continue;
+    try {
+        p.start?.();
+    } catch (e) {
+        console.error(`[MedalMod] Failed to start ${p.name}`, e);
+    }
+}
+
+console.log(`[MedalMod] Renderer ready, ${plugins.filter(p => isEnabled(p, settings)).length} plugins enabled`);
