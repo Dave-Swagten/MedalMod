@@ -1,5 +1,6 @@
 // Based on Vencord src/main/patcher.ts, GPL-3.0-or-later.
 import electron, { app, type BrowserWindowConstructorOptions } from "electron";
+import { existsSync } from "fs";
 import { createRequire } from "module";
 import { dirname, join } from "path";
 
@@ -16,6 +17,10 @@ const medalPkg = require(join(asarPath, "package.json"));
 require.main!.filename = join(asarPath, medalPkg.main);
 // @ts-expect-error untyped
 app.setAppPath(asarPath);
+
+// for plugin development: a `.remote-debugging` file next to MedalMod's dist folder (the source checkout
+// for dev installs) opens Chrome DevTools Protocol on 127.0.0.1:9222, so tools can inspect Medal's windows
+if (existsSync(join(__dirname, "..", ".remote-debugging"))) app.commandLine.appendSwitch("remote-debugging-port", "9222");
 // Electron took name/version from our loader's package.json; Medal's updater and telemetry need its own
 // @ts-expect-error untyped
 app.setVersion?.(medalPkg.version);

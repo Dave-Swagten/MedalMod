@@ -2,7 +2,7 @@
 title: Native Code
 description: Run plugin code in Medal's main process, with full access to the PC.
 sidebar:
-    order: 4
+    order: 6
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -66,6 +66,8 @@ In your plugin's window code, `this.native` (or `MedalMod.plugins.YourPlugin.nat
 - receives copies of its arguments and returns a copy of its result. Use plain data: strings, numbers, arrays, objects. Functions, DOM elements and class instances can't cross over.
 
 Errors thrown in a native function reject the promise in the window, so `try`/`catch` works as usual.
+
+Inside native functions, `this.settings` reads your plugin's [options](/plugins/options/). For example, a backup plugin can read its target folder with `this.settings.folder`. It is read-only there: change options from the window.
 
 ## `require` and Node.js
 

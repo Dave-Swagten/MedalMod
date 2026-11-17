@@ -1,12 +1,17 @@
 import { ipcMain } from "electron";
 
-import { isEnabled, type Plugin } from "../shared/definePlugin.ts";
+import { isEnabled, optionsProxy, type Plugin } from "../shared/definePlugin.ts";
 import { IPC } from "../shared/ipc.ts";
 import plugins from "../plugins/index.ts";
 import { readSettings } from "./paths.ts";
 import { userPlugins } from "./userPlugins.ts";
 
 const byName: Record<string, Plugin> = Object.fromEntries([...plugins, ...userPlugins].map(p => [p.name, p]));
+
+// `this.settings` in native code: read from disk each time, so changes made on the Plugins page apply right away
+for (const p of Object.values(byName)) {
+    if (p.native) Object.defineProperty(p.native, "settings", { value: optionsProxy(p, readSettings), enumerable: false });
+}
 
 // native start() runs before Medal's own code, so it can hook things Medal sets up later
 const settings = readSettings();

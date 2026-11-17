@@ -1,6 +1,6 @@
 import { getSettingsUI, type SettingsUI } from "../../renderer/medal.ts";
 import { DOCS_URL } from "../../shared/constants.ts";
-import definePlugin, { needsRestart, type Plugin } from "../../shared/definePlugin.ts";
+import definePlugin, { needsRestart, type Plugin, type PluginOption } from "../../shared/definePlugin.ts";
 
 // Medal's own bridge to its main process (exposed by Medal's preload)
 declare const MedalIPC: any;
@@ -30,6 +30,62 @@ function SettingRow({ id, title, description, children }: { id: string; title: a
     );
 }
 
+const input = "h-9 w-56 rounded-lg border border-stroke-0/16 bg-neutral-0/4 px-3 text-sm text-foreground-0 outline-none focus:border-stroke-0/40";
+
+/** The control for one plugin option; text and numbers are saved when you leave the field or press Enter */
+function OptionControl({ plugin, name, option, onSaved }: { plugin: Plugin; name: string; option: PluginOption; onSaved(): void; }) {
+    const { useState } = MedalMod.React;
+    const value = plugin.settings[name];
+    const [draft, setDraft] = useState(String(value ?? ""));
+
+    const save = (next: unknown) => {
+        if (next === plugin.settings[name]) return;
+        plugin.settings[name] = next;
+        try {
+            (option.onChange as ((v: unknown) => void) | undefined)?.call(plugin, next);
+        } catch (e) {
+            console.error(`[MedalMod] ${plugin.name}: onChange of ${name} failed`, e);
+        }
+        onSaved();
+    };
+
+    switch (option.type) {
+        case "boolean":
+            return <UI.Switch checked={!!value} onCheckedChange={(v: boolean) => save(v)} />;
+        case "select":
+            return (
+                <select className={input} value={String(value)} onChange={(e: any) => save(option.choices.find(c => String(c.value) === e.target.value)?.value)}>
+                    {option.choices.map(c => <option key={String(c.value)} value={String(c.value)}>{c.label}</option>)}
+                </select>
+            );
+        default: {
+            const isNumber = option.type === "number";
+            // read the field itself: React may not have applied the last keystroke to `draft` yet
+            const commit = (text: string) => {
+                if (!isNumber) return save(text);
+                const n = Number(text);
+                if (text.trim() && Number.isFinite(n)) save(n);
+                else setDraft(String(value));
+            };
+            return (
+                <input
+                    className={input}
+                    type={isNumber ? "number" : "text"}
+                    value={draft}
+                    placeholder={option.type === "string" ? option.placeholder : undefined}
+                    min={isNumber ? (option as any).min : undefined}
+                    max={isNumber ? (option as any).max : undefined}
+                    step={isNumber ? (option as any).step : undefined}
+                    spellCheck={false}
+                    onChange={(e: any) => setDraft(e.target.value)}
+                    onBlur={(e: any) => commit(e.target.value)}
+                    onKeyDown={(e: any) => { if (e.key === "Enter") e.target.blur(); }}
+                />
+            );
+        }
+    }
+}
+
 const FolderButton = ({ folder, label }: { folder: "plugins" | "themes"; label: string; }) => (
     <UI.Button variant="secondary" size="medium" onClick={() => MedalModNative.openFolder(folder)}>{label}</UI.Button>
 );
@@ -39,8 +95,8 @@ function PluginsPage() {
     const [, rerender] = useReducer((x: number) => x + 1, 0);
     const [restartPending, setRestartPending] = useState(false);
     const [failures, setFailures] = useState({} as Record<string, string[]>);
-
-    useEffect(() => { MedalModNative.getPatchFailures().then(setFailures); }, []);
+    // plugins whose options are shown
+    const [expanded, setExpanded] = useState(() => new Set<string>());
 
     // a plugin with native code waiting for the user to confirm the warning
     const [confirming, setConfirming] = useState(null as Plugin | null);
@@ -48,14 +104,12 @@ function PluginsPage() {
     useEffect(() => { MedalModNative.getPatchFailures().then(setFailures); }, []);
 
     const setEnabled = (p: Plugin, enabled: boolean) => {
-        MedalMod.settings.plugins[p.name] = { enabled };
+        // keep the plugin's option values
+        (MedalMod.settings.plugins[p.name] ??= {}).enabled = enabled;
         MedalMod.saveSettings();
         if (needsRestart(p)) setRestartPending(true);
-        else try {
-            enabled ? p.start?.() : p.stop?.();
-        } catch (e) {
-            console.error(`[MedalMod] Failed to toggle ${p.name}`, e);
-        }
+        else if (enabled) MedalMod.startPlugin(p);
+        else MedalMod.stopPlugin(p);
         rerender();
     };
 
@@ -65,9 +119,35 @@ function PluginsPage() {
         else setEnabled(p, enabled);
     };
 
+    const toggleExpanded = (name: string) => setExpanded((prev: Set<string>) => {
+        const next = new Set(prev);
+        if (!next.delete(name)) next.add(name);
+        return next;
+    });
+
+    const optionRows = (p: Plugin) => (
+        // same row spacing and dividers as Medal's section cards (these classes exist in Medal's CSS)
+        <div key={`${p.name}-options`} className="ml-4 flex flex-col divide-y divide-stroke-0/16 border-l-2 border-stroke-0/16 pl-4 [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+            {Object.entries(p.options ?? {}).map(([name, option]) => (
+                <SettingRow
+                    key={name}
+                    id={`medalmod-option-${p.name}-${name}`}
+                    title={option.label ?? name}
+                    description={<>
+                        {option.description}
+                        {option.restartNeeded && <span className="block">Applies after restarting Medal.</span>}
+                    </>}
+                >
+                    <OptionControl plugin={p} name={name} option={option} onSaved={() => { if (option.restartNeeded) setRestartPending(true); rerender(); }} />
+                </SettingRow>
+            ))}
+        </div>
+    );
+
     const row = (p: Plugin) => {
         const failed = failures[p.name]?.length;
-        return (
+        const hasOptions = !!Object.keys(p.options ?? {}).length;
+        return [
             <SettingRow
                 key={p.name}
                 id={`medalmod-plugin-${p.name}`}
@@ -81,9 +161,17 @@ function PluginsPage() {
                     {!!failed && <span className="block text-danger-500">{failed} patch{failed > 1 ? "es" : ""} didn't apply on this Medal version, so this plugin may not work.</span>}
                 </>}
             >
-                <UI.Switch checked={MedalMod.isEnabled(p)} onCheckedChange={() => toggle(p)} />
-            </SettingRow>
-        );
+                <div className="flex items-center gap-3">
+                    {hasOptions && (
+                        <UI.Button variant="secondary" size="small" onClick={() => toggleExpanded(p.name)}>
+                            {expanded.has(p.name) ? "Hide settings" : "Settings"}
+                        </UI.Button>
+                    )}
+                    <UI.Switch checked={MedalMod.isEnabled(p)} onCheckedChange={() => toggle(p)} />
+                </div>
+            </SettingRow>,
+            hasOptions && expanded.has(p.name) && optionRows(p),
+        ];
     };
 
     const all = Object.values(MedalMod.plugins).filter(p => !p.required);

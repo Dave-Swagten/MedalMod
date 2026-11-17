@@ -92,6 +92,8 @@ Restart Medal, turn the plugin on in **Settings > MedalMod > Plugins**, and look
 | `start()` | function | Runs in Medal's window when the plugin is enabled at startup, or when the user turns it on. |
 | `stop()` | function | Runs when the user turns the plugin off. Undo whatever `start()` did. |
 | `patches` | `Patch[]` | Changes to Medal's code. See [Patches](/plugins/patches/). |
+| `options` | object | Settings the user can change, read as `this.settings.name`. See [Plugin Settings](/plugins/options/). |
+| `events` | object | Medal events to handle while the plugin is on. See [Events & Clips](/plugins/events-and-clips/). |
 | `native` | object | Code that runs in Medal's main process, with full access to the PC. See [Native Code](/plugins/native/). |
 | `enabledByDefault` | `boolean` | Turn the plugin on for users who haven't touched its switch. Default `false`. |
 | `required` | `boolean` | Always on and hidden from the settings page. Meant for MedalMod's own core plugins. |
@@ -120,6 +122,9 @@ In Medal's window, `MedalMod` gives you:
 | `MedalMod.settings` | The current settings (`plugins`, `enabledThemes`) |
 | `MedalMod.isEnabled(plugin)` | Whether a plugin is turned on |
 | `MedalMod.saveSettings()` | Save `MedalMod.settings` to disk |
+| `MedalMod.events` | Listen to Medal's events and runtime state. See [Events & Clips](/plugins/events-and-clips/) |
+| `MedalMod.clips` | Read and change your clip library. See [Events & Clips](/plugins/events-and-clips/#clips) |
+| `MedalMod.startPlugin(p)` / `stopPlugin(p)` | Run a plugin's `start`/`stop` and its `events` subscriptions |
 | `MedalMod.React` | Medal's own React. See [Medal's UI](/plugins/medal-ui/) |
 | `MedalMod.loadChunk(name)` | Load one of Medal's code chunks |
 | `MedalMod.findExport(module, ...snippets)` | Find an export by a piece of its code |

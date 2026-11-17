@@ -3,3 +3,4 @@ dist/
 release/
 patcher/bin/
 patcher/obj/
+.remote-debugging

@@ -16,6 +16,16 @@ export interface Plugin {
      * as `this.native.name(...args)`, which returns a promise. Toggling needs a restart.
      */
     native?: NativeCode;
+    /**
+     * Settings the user can change on the Plugins page. Read them as `this.settings.key`
+     * (in native code too); assigning `this.settings.key = value` saves it.
+     */
+    options?: Record<string, PluginOption>;
+    /**
+     * Medal events to listen to while the plugin is on, e.g. `contentChanged(change) {...}`.
+     * Subscribed on start and removed on stop. See `MedalEvent` for the names.
+     */
+    events?: Partial<Record<MedalEvent, (payload: any) => void>>;
     /** Loaded from %APPDATA%\MedalMod\plugins rather than built in */
     userPlugin?: boolean;
     [key: string]: any;
@@ -26,8 +36,42 @@ export interface NativeCode {
     [fn: string]: ((...args: any[]) => any) | undefined;
 }
 
+interface OptionBase<T> {
+    /** Shown as the row title; defaults to the option's key */
+    label?: string;
+    description?: string;
+    default: T;
+    /** The option only takes effect after Medal restarts (e.g. it is used by patches or native start) */
+    restartNeeded?: boolean;
+    /** Called in the window after the user changes it */
+    onChange?(value: T): void;
+}
+
+export type PluginOption =
+    | ({ type: "boolean"; } & OptionBase<boolean>)
+    | ({ type: "string"; placeholder?: string; } & OptionBase<string>)
+    | ({ type: "number"; min?: number; max?: number; step?: number; } & OptionBase<number>)
+    | ({ type: "select"; choices: { label: string; value: string | number; }[]; } & OptionBase<string | number>);
+
+/** Events Medal's main process broadcasts to its windows (MedalIPC.onEvent) */
+export const MEDAL_EVENTS = [
+    "authKeyChanged", "contentChanged", "contentCountsChanged", "surfaceError", "uploadProgress", "batchDownloadProgress",
+    "kvChange", "diskFull", "runtimeStateChanged", "libraryCloudSyncStateChanged", "moveProgress", "transcodeProgress",
+    "importProgress", "recorderAddonStateChanged", "recorderAddonDownloadProgress", "targetProcessSet",
+    "recorderElevationRequested", "recorderReady", "recorderAdminGranted", "recorderFailure", "livestreamingChange",
+    "gameStarted", "gameStopped", "voiceCommandDetected", "cafeAutoUploadShared", "hotkeyCaptureState", "hotkeyCaptured",
+    "hotkeyCaptureCancelled",
+] as const;
+export type MedalEvent = typeof MEDAL_EVENTS[number];
+
+export interface PluginSettings {
+    enabled?: boolean;
+    /** Values the user changed; options left at their default are not stored */
+    options?: Record<string, unknown>;
+}
+
 export interface Settings {
-    plugins: Record<string, { enabled: boolean; }>;
+    plugins: Record<string, PluginSettings>;
     /** File names in %APPDATA%\MedalMod\themes */
     enabledThemes: string[];
 }
@@ -40,6 +84,27 @@ export default function definePlugin<P extends Plugin>(plugin: P & ThisType<P>) 
 
 export function isEnabled(plugin: Plugin, settings: Settings) {
     return plugin.required || (settings.plugins[plugin.name]?.enabled ?? plugin.enabledByDefault ?? false);
+}
+
+/** A view of the plugin's options: reads fall back to defaults, writes are stored and saved via `save` */
+export function optionsProxy(plugin: Plugin, settings: () => Settings, save?: () => void): Record<string, any> {
+    const stored = () => settings().plugins[plugin.name]?.options ?? {};
+    return new Proxy({}, {
+        get: (_, key: string) => key in stored() ? stored()[key] : plugin.options?.[key]?.default,
+        set(_, key: string, value) {
+            if (!save) throw new Error(`[MedalMod] ${plugin.name}: options can only be changed from Medal's window`);
+            const all = settings().plugins;
+            const entry = all[plugin.name] ??= {};
+            (entry.options ??= {})[key] = value;
+            save();
+            return true;
+        },
+        has: (_, key: string) => !!plugin.options && key in plugin.options,
+        ownKeys: () => Object.keys(plugin.options ?? {}),
+        getOwnPropertyDescriptor: (_, key: string) => plugin.options && key in plugin.options
+            ? { enumerable: true, configurable: true, value: key in stored() ? stored()[key] : plugin.options[key].default }
+            : undefined,
+    });
 }
 
 /** Patches and native code are set up when Medal starts, so turning those plugins on or off needs a restart */

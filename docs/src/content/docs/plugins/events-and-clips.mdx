@@ -1,0 +1,131 @@
+---
+title: Events & Clips
+description: React to new clips and games, and read or change your clip library.
+sidebar:
+    order: 5
+---
+
+Medal's main process tells its windows when something happens: a clip is saved, a game starts, an upload makes progress. MedalMod lets plugins listen to these events, and has a helper for Medal's clip database.
+
+## Listening to events
+
+The easiest way is the `events` field. MedalMod subscribes when your plugin starts and unsubscribes when it stops:
+
+```js
+definePlugin({
+    name: "ClipCounter",
+    description: "Counts clips per game session",
+    count: 0,
+    events: {
+        gameStarted() {
+            this.count = 0;
+        },
+        contentChanged(change) {
+            this.count += change.created?.length ?? 0;
+        },
+        gameStopped() {
+            console.log(`You clipped ${this.count} moments this session`);
+        },
+    },
+});
+```
+
+Inside a handler, `this` is your plugin. If a handler throws, the error is logged and other plugins keep working.
+
+To subscribe yourself, for example only while a page is open, use `MedalMod.events.on`. It returns a function that stops listening:
+
+```js
+const off = MedalMod.events.on("uploadProgress", progress => console.log(progress));
+// later
+off();
+```
+
+### Event names
+
+These come from Medal itself, so their payloads may change when Medal updates. Log one before you rely on its fields.
+
+| Event | When |
+|---|---|
+| `contentChanged` | Clips were added, changed or deleted: `{ created: [ids], updated: [ids], deleted: [ids] }` |
+| `contentCountsChanged` | The number of clips per album or game changed |
+| `gameStarted` / `gameStopped` | Medal detected a game starting or closing |
+| `uploadProgress` | An upload made progress |
+| `transcodeProgress`, `importProgress`, `moveProgress` | Progress of other long tasks |
+| `diskFull` | The clip drive is full |
+| `kvChange` | A recorder setting changed (resolution, bitrate, hotkeys, ...) |
+| `runtimeStateChanged` | A runtime state value changed (see below) |
+| `recorderReady`, `recorderFailure` | The recorder process started or crashed |
+| `voiceCommandDetected` | A voice clipping command was heard |
+| `hotkeyCaptured` | The user pressed a key while setting a hotkey |
+| `livestreamingChange` | Streaming started or stopped |
+| `authKeyChanged` | The user logged in or out |
+
+There are a few more, listed in `MEDAL_EVENTS` in `src/shared/definePlugin.ts`.
+
+### Runtime state
+
+Medal also keeps some live values, such as what you're playing right now (`gameState`) or `lowDiskSpace`:
+
+```js
+const game = await MedalMod.events.getState("gameState");
+const off = MedalMod.events.onState("gameState", state => console.log("now playing", state));
+```
+
+## Clips
+
+`MedalMod.clips` reads and changes the clip database on this PC (the same one Medal's Library uses).
+
+| Function | Returns |
+|---|---|
+| `list(query?)` | Clips matching a query, newest first, 100 at most by default |
+| `newest(count = 1)` | The newest clips |
+| `get(id)` | One clip by its local id |
+| `all(query?)` | Every matching clip, fetched in pages |
+| `update(id, metadata)` | Merges `metadata` into the clip and refreshes Medal's lists |
+| `delete(id)` | Moves the clip to **Recently deleted**, where it can be restored |
+| `gameName(clip)` | The clip's game name, or `null` |
+| `showInFolder(clip)` | Opens Explorer with the file selected |
+
+```js
+const [clip] = await MedalMod.clips.newest();
+console.log(clip.metadata.title, await MedalMod.clips.gameName(clip), clip.video_path);
+
+await MedalMod.clips.update(clip.local_content_id, { title: "Ace on Ascent" });
+```
+
+:::caution
+`update` only changes the clip on this PC. The title of a clip already uploaded to medal.tv stays the same there.
+:::
+
+### A clip
+
+| Field | Description |
+|---|---|
+| `local_content_id` | The id used by every function above |
+| `remote_content_id` | The medal.tv id, if uploaded |
+| `category_id` | The game's id |
+| `created_at` | Unix time in **seconds** |
+| `video_path`, `image_path`, `thumbnail_path` | Files on disk (`image_path` for screenshots) |
+| `metadata.title`, `metadata.isFavorited`, `metadata.clipDuration` | What you'd expect |
+| `metadata.tags`, `metadata.userTags`, `metadata.collections` | Tags and albums |
+| `metadata.recorder` | Recording details: `processName`, `activeWindowTitle`, and for some games `eventData` with `mapCode`, `rankedPlaylist`, `inGameRank` |
+| `metadata.remoteContent` | Medal's server copy for uploaded clips, including `category.categoryName` |
+
+### Queries
+
+`list` and `all` take Medal's own query options:
+
+| Option | Description |
+|---|---|
+| `sortOrder` | `"newest"` (default) or `"oldest"` |
+| `categoryId` | A game id, or a list of them |
+| `createdFromSeconds`, `createdToSeconds` | A time range |
+| `textSearch` | Search titles |
+| `hasLocalContent` | Only clips whose file is still on this PC |
+| `tags`, `collectionIds` | Filter by tag or album |
+| `limit`, `offset` | Paging |
+
+```js
+// clips from the last 24 hours
+const recent = await MedalMod.clips.all({ createdFromSeconds: Date.now() / 1000 - 86400 });
+```

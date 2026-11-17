@@ -1,0 +1,77 @@
+---
+title: Plugin Settings
+description: Give your plugin settings that users change on the Plugins page.
+sidebar:
+    order: 3
+---
+
+A plugin can declare `options`. MedalMod shows a **Settings** button next to the plugin's switch on **Settings > MedalMod > Plugins**, which opens a row for each option, built from Medal's own components.
+
+## Declaring options
+
+```js title="clipTitles.js"
+definePlugin({
+    name: "ClipTitles",
+    description: "Names new clips after the game",
+    options: {
+        template: {
+            type: "string",
+            label: "Title template",
+            description: "{game} and {date} are replaced",
+            placeholder: "{game} · {date}",
+            default: "{game} · {date}",
+        },
+        onlyUntitled: { type: "boolean", label: "Only untitled clips", default: true },
+        maxLength: { type: "number", label: "Max length", default: 60, min: 10, max: 100 },
+        dateStyle: {
+            type: "select",
+            label: "Date format",
+            default: "short",
+            choices: [
+                { label: "17/11", value: "short" },
+                { label: "17 November 2026", value: "long" },
+            ],
+        },
+    },
+    // ...
+});
+```
+
+Every option has a `type` and a `default`. These fields are optional for all of them:
+
+| Field | Description |
+|---|---|
+| `label` | Row title. Defaults to the option's key. |
+| `description` | Text under the title. |
+| `restartNeeded` | The value is only read at startup (by `patches` or `native.start`), so changing it shows the **Restart Medal** button. |
+| `onChange(value)` | Called in Medal's window right after the user changes it. `this` is your plugin. |
+
+Some types have extra fields:
+
+| `type` | Control | Extra fields |
+|---|---|---|
+| `"boolean"` | Switch | |
+| `"string"` | Text field, saved on Enter or when it loses focus | `placeholder` |
+| `"number"` | Number field, saved the same way | `min`, `max`, `step` |
+| `"select"` | Dropdown | `choices: [{ label, value }]` |
+
+## Reading and changing values
+
+Use `this.settings` anywhere in your plugin:
+
+```js
+start() {
+    console.log(this.settings.template); // the user's value, or the default
+},
+reset() {
+    this.settings.template = "{game}";   // saved to settings.json right away
+},
+```
+
+`this.settings` works in [native code](/plugins/native/) too, where it is read-only. It reads the settings file on every access, so the user's latest change is always used.
+
+:::note
+`settings` is a reserved plugin property. Don't define your own `settings` field.
+:::
+
+Values are stored in `%APPDATA%\MedalMod\settings.json` under `plugins.YourPlugin.options`. Only values the user changed are stored. If you change an option's `default` in a new version of your plugin, users who never touched that option get the new default.
