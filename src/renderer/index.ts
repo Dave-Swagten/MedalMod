@@ -1,7 +1,7 @@
 import { isEnabled, type Plugin, runUserPlugin, type Settings } from "../shared/definePlugin.ts";
 import type { MedalModNative as Native } from "../preload.ts";
 import builtinPlugins from "../plugins/index.ts";
-import { findExport, getSettingsUI, loadChunk } from "./medal.ts";
+import { findExport, getMedal, getSettingsUI, loadChunk } from "./medal.ts";
 
 declare global {
     var MedalModNative: Native;
@@ -16,6 +16,7 @@ declare global {
         loadChunk: typeof loadChunk;
         findExport: typeof findExport;
         getSettingsUI: typeof getSettingsUI;
+        getMedal: typeof getMedal;
     };
     /** Drop-in plugins from %APPDATA%\MedalMod\plugins, prepended to this script by the main process */
     var __medalModUserPlugins: [string, (definePlugin: (p: Plugin) => void) => void][] | undefined;
@@ -34,6 +35,7 @@ window.MedalMod = {
     loadChunk,
     findExport,
     getSettingsUI,
+    getMedal,
 };
 
 for (const p of plugins) {

@@ -2,7 +2,7 @@
 title: Writing Themes
 description: Restyle Medal with CSS.
 sidebar:
-    order: 4
+    order: 5
 ---
 
 A theme is a plain `.css` file. Put it in `%APPDATA%\MedalMod\themes`, turn it on under **Settings > MedalMod > Themes**, and it applies to Medal's main window. Themes reload whenever you save the file, so you can edit and watch the result live.

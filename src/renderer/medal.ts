@@ -15,6 +15,16 @@ export function findExport(mod: Record<string, unknown>, ...snippets: string[]):
     return found;
 }
 
+/**
+ * Medal's app-wide helpers object: its Redux `store`, `navigate(path)`, `getLdFlag(name, fallback)`,
+ * `getUserId()` and more. Lives in the desktop-integration chunk, which Medal loads at startup.
+ */
+export async function getMedal(): Promise<any> {
+    const found = Object.values(await loadChunk("desktop-integration")).find((v: any) => v?.store && v?.navigate);
+    if (!found) throw new Error("[MedalMod] Medal's desktop integration object was not found; Medal probably changed it");
+    return found;
+}
+
 let settingsUI: ReturnType<typeof loadSettingsUI> | undefined;
 
 async function loadSettingsUI() {
