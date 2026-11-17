@@ -46,4 +46,6 @@ try {
 }
 
 console.log("[MedalMod] Loading Medal from", asarPath);
+// tells the loader that errors from here on are Medal's, so it must not start Medal a second time
+(global as any).__medalModStartedMedal = true;
 require(require.main!.filename);

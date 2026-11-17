@@ -132,8 +132,38 @@ public static class Installer
         var utf8 = new UTF8Encoding(false); // Electron's package.json reader does not accept a BOM
         // "name" must stay "Medal": Electron derives the userData folder from it at startup
         File.WriteAllText(Path.Combine(Loader, "package.json"), "{\"name\":\"Medal\",\"main\":\"index.js\"}", utf8);
-        File.WriteAllText(Path.Combine(Loader, "index.js"), $"require({JsonSerializer.Serialize(mainJs.Replace('\\', '/'))});\n", utf8);
+        File.WriteAllText(Path.Combine(Loader, "index.js"), LoaderJs.Replace("__DIST__", JsonSerializer.Serialize(mainJs.Replace('\\', '/'))), utf8);
     }
+
+    // Never let a MedalMod problem stop Medal from starting: retry briefly, then start Medal without MedalMod.
+    // Node reports any failure to stat a file (e.g. a virus scanner holding it) as "Cannot find module".
+    const string LoaderJs = """
+        // MedalMod loader, written by MedalModPatcher
+        const path = require("path");
+        const dist = __DIST__;
+        for (let attempt = 1; ; attempt++) {
+            try {
+                require(dist);
+                break;
+            } catch (e) {
+                if (global.__medalModStartedMedal) throw e; // Medal's own error, not ours to hide
+                if (e.code === "MODULE_NOT_FOUND" && String(e.message).includes(dist) && attempt < 10) {
+                    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+                    continue;
+                }
+                console.error("[MedalMod] Could not load MedalMod, starting Medal without it. Open MedalModPatcher and click Repair.", e);
+                const { app } = require("electron");
+                const asar = path.join(__dirname, "..", "_app.asar");
+                const pkg = require(path.join(asar, "package.json"));
+                require.main.filename = path.join(asar, pkg.main);
+                app.setAppPath(asar);
+                app.setVersion?.(pkg.version);
+                require(require.main.filename);
+                break;
+            }
+        }
+
+        """;
 
     static void TryDelete(string path)
     {
