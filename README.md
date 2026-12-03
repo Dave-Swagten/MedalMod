@@ -2,7 +2,7 @@
 
 An unofficial, Vencord-style client mod for the Medal.tv desktop app: plugins that regex-patch Medal's frontend, themes and QuickCSS, and a **MedalMod** category in Medal's settings, built from Medal's own settings components.
 
-Questions, help and plugin ideas: [MedalMod Discord](https://discord.gg/mXCenfP9kk). Bugs: [GitHub issues](https://github.com/Dave-Swagten/MedalMod/issues).
+Docs: [dave-swagten.github.io/MedalMod](https://dave-swagten.github.io/MedalMod/). Questions, help and plugin ideas: [MedalMod Discord](https://discord.gg/mXCenfP9kk). Bugs: [GitHub issues](https://github.com/Dave-Swagten/MedalMod/issues).
 
 > [!WARNING]
 > MedalMod is not made, endorsed or supported by Medal. Modifying the Medal app may go against
@@ -47,7 +47,9 @@ Requires Node and the .NET 8 SDK.
 
 ## Docs
 
-The full documentation (installing, writing plugins and themes, finding your way around Medal's code) is a Starlight site in [docs/](docs/). Run it locally with:
+The full documentation (installing, writing plugins and themes, finding your way around Medal's code) is at **https://dave-swagten.github.io/MedalMod/**.
+
+It is a Starlight site in [docs/](docs/), published to GitHub Pages whenever `docs/` changes on `main`. Run it locally with the commands below, then open http://localhost:4321/MedalMod/. Links between pages include `/MedalMod`, e.g. `[Patches](/MedalMod/plugins/patches/)`.
 
 ```
 npm --prefix docs install

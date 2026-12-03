@@ -49,7 +49,7 @@ const unsubscribe = medal.store.subscribe(() => {
 ```
 
 :::tip
-Explore the state in the [DevTools console](/medal-code/find-code/#trying-code-in-the-console): `(await MedalMod.getMedal()).store.getState()`.
+Explore the state in the [DevTools console](/MedalMod/medal-code/find-code/#trying-code-in-the-console): `(await MedalMod.getMedal()).store.getState()`.
 :::
 
 ## `MedalIPC`: the main process bridge
@@ -84,7 +84,7 @@ List everything with `Object.keys(MedalIPC)` in the console. Most calls return a
 
 ## Patch or API?
 
-| Use an API when… | Use a [patch](/plugins/patches/) when… |
+| Use an API when… | Use a [patch](/MedalMod/plugins/patches/) when… |
 |---|---|
 | You want to *do* something: navigate, read state, open a link | You want to *change* what Medal does or shows |
 | The behavior is already exposed | The value you need is computed inside a component |

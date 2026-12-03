@@ -2,7 +2,14 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightLinksValidator from "starlight-links-validator";
 
+// Hosted on GitHub Pages as a project site, so every page lives under /MedalMod/ (links in the pages
+// include it: [Patches](/MedalMod/plugins/patches/))
+const site = "https://dave-swagten.github.io";
+const base = "/MedalMod";
+
 export default defineConfig({
+    site,
+    base,
     integrations: [
         starlight({
             plugins: [starlightLinksValidator()],

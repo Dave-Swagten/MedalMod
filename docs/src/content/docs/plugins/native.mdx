@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from "@astrojs/starlight/components";
 
-Most plugins only need [patches](/plugins/patches/) and code in Medal's window. Some things can't be done from a window, though: reading any file on disk, running programs, changing how Medal talks to the network, or hooking into Electron itself. For those, a plugin can include **native code**, which runs in Medal's main process with full Node.js access.
+Most plugins only need [patches](/MedalMod/plugins/patches/) and code in Medal's window. Some things can't be done from a window, though: reading any file on disk, running programs, changing how Medal talks to the network, or hooking into Electron itself. For those, a plugin can include **native code**, which runs in Medal's main process with full Node.js access.
 
 ## Native code is powerful, and dangerous
 
@@ -67,7 +67,7 @@ In your plugin's window code, `this.native` (or `MedalMod.plugins.YourPlugin.nat
 
 Errors thrown in a native function reject the promise in the window, so `try`/`catch` works as usual.
 
-Inside native functions, `this.settings` reads your plugin's [options](/plugins/options/). For example, a backup plugin can read its target folder with `this.settings.folder`. It is read-only there: change options from the window.
+Inside native functions, `this.settings` reads your plugin's [options](/MedalMod/plugins/options/). For example, a backup plugin can read its target folder with `this.settings.folder`. It is read-only there: change options from the window.
 
 ## `require` and Node.js
 

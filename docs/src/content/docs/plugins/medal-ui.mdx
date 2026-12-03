@@ -75,4 +75,4 @@ const Header = MedalMod.findExport(mod, "text-xl font-bold");
 - `MedalMod.loadChunk(name)` loads `chunks/renderer-<name>.js` and returns its exports. It's the same module Medal uses, not a copy.
 - `MedalMod.findExport(module, ...snippets)` returns the export whose code contains every snippet. It throws a clear error if nothing matches, for example after Medal changed that component.
 
-Pick snippets the same way as a patch's [`find`](/plugins/patches/#the-find): class names, strings and property names, never minified variable names. See [Finding Code](/medal-code/find-code/) for how to find the right chunk.
+Pick snippets the same way as a patch's [`find`](/MedalMod/plugins/patches/#the-find): class names, strings and property names, never minified variable names. See [Finding Code](/MedalMod/medal-code/find-code/) for how to find the right chunk.

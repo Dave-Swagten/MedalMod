@@ -18,9 +18,9 @@ Plugins run with full access to Medal and your Medal account. Only install plugi
 3. Restart Medal. The plugin shows up under **User plugins**.
 4. Turn it on with its switch. If the plugin changes Medal's code, a **Restart Medal** button appears; click it.
 
-Plugins marked with a red warning icon run [native code](/plugins/native/): code outside Medal's window with full access to your PC. Turning one on asks you to confirm first.
+Plugins marked with a red warning icon run [native code](/MedalMod/plugins/native/): code outside Medal's window with full access to your PC. Turning one on asks you to confirm first.
 
-A plugin file that has a syntax error or crashes is skipped, and the rest of Medal and MedalMod keep working. Check the DevTools console (see [Finding Code](/medal-code/find-code/)) to see why it failed.
+A plugin file that has a syntax error or crashes is skipped, and the rest of Medal and MedalMod keep working. Check the DevTools console (see [Finding Code](/MedalMod/medal-code/find-code/)) to see why it failed.
 
 ## Themes
 

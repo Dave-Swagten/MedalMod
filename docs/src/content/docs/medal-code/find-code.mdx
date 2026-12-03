@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps } from "@astrojs/starlight/components";
 
-Most plugins start with a question like *"where does Medal render this button?"* The answer is always somewhere in Medal's [chunks](/medal-code/#medals-interface-code), and DevTools is how you find it.
+Most plugins start with a question like *"where does Medal render this button?"* The answer is always somewhere in Medal's [chunks](/MedalMod/medal-code/#medals-interface-code), and DevTools is how you find it.
 
 ## Opening DevTools
 
@@ -57,7 +57,7 @@ The quickest way in is text you can see on screen.
 Search only finds code in chunks that are already loaded. Open the part of Medal you're interested in first, so its chunk loads.
 :::
 
-Interface text usually appears together with a translation ID, like `id:"manage-advanced-settings-header-description"`. These IDs make excellent [`find`](/plugins/patches/#the-find) strings.
+Interface text usually appears together with a translation ID, like `id:"manage-advanced-settings-header-description"`. These IDs make excellent [`find`](/MedalMod/plugins/patches/#the-find) strings.
 
 ## Inspecting elements
 
@@ -95,4 +95,4 @@ Once you've found the code:
 2. Copy the minified code (not the pretty-printed version) around your target, and turn it into a `match`, replacing minified names with `\i`.
 3. Test the regex in the console against the file's text before putting it in a plugin.
 
-Then follow [Patches](/plugins/patches/) to finish the plugin.
+Then follow [Patches](/MedalMod/plugins/patches/) to finish the plugin.

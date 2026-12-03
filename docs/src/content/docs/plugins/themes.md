@@ -39,7 +39,7 @@ Useful variables:
 | `--color-foreground-300`, `--color-foreground-500` | Secondary and muted text |
 | `--color-danger-500` | Errors and destructive actions |
 
-Medal has well over a hundred `--color-` variables. To see them all, open [DevTools](/medal-code/find-code/#opening-devtools), select the `<html>` element, and look through the **Styles** panel.
+Medal has well over a hundred `--color-` variables. To see them all, open [DevTools](/MedalMod/medal-code/find-code/#opening-devtools), select the `<html>` element, and look through the **Styles** panel.
 
 ## Targeting specific elements
 

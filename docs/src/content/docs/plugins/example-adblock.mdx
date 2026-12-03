@@ -13,7 +13,7 @@ The finished plugin is in [`src/plugins/adBlock/index.ts`](https://github.com/Da
 
 ## 1. Look for the obvious names
 
-Ads are a feature with obvious words around them: *ad*, *ads*, *Remove Ads*. Searching the [chunk list](/medal-code/#medals-interface-code) for those finds:
+Ads are a feature with obvious words around them: *ad*, *ads*, *Remove Ads*. Searching the [chunk list](/MedalMod/medal-code/#medals-interface-code) for those finds:
 
 - `renderer-AdProvider.js`
 - `renderer-useAdsEnabled.js`
@@ -22,7 +22,7 @@ Ads are a feature with obvious words around them: *ad*, *ads*, *Remove Ads*. Sea
 
 ## 2. Find what decides whether ads show
 
-Reading those chunks (with [DevTools](/medal-code/find-code/), pretty-printed) turns up two switches.
+Reading those chunks (with [DevTools](/MedalMod/medal-code/find-code/), pretty-printed) turns up two switches.
 
 **The `ads-enabled` feature flag.** `useAdsEnabled` is tiny:
 
@@ -125,7 +125,7 @@ Blocking only the `<webview>` would remove the ads but leave empty 300×250 boxe
 
 2. Check the console: you should see one `Patched … (AdBlock)` line per file, and no `had no effect` warnings.
 
-3. Open Home and the Library. In the [DevTools console](/medal-code/find-code/#trying-code-in-the-console), `document.querySelectorAll("webview").length` should be `0`.
+3. Open Home and the Library. In the [DevTools console](/MedalMod/medal-code/find-code/#trying-code-in-the-console), `document.querySelectorAll("webview").length` should be `0`.
 
 </Steps>
 
