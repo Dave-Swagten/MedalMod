@@ -28,6 +28,12 @@ export default definePlugin({
             default: "",
             restartNeeded: true,
         },
+        deleteAfterImport: {
+            type: "boolean",
+            label: "Delete from the folder after importing",
+            description: "Medal keeps its own copy in its Imports folder. Files Medal skips or fails to import are kept",
+            default: true,
+        },
     },
     native: {
         start() {
@@ -36,7 +42,9 @@ export default definePlugin({
             const fs = require("fs") as typeof import("fs");
             const path = require("path") as typeof import("path");
 
-            let importFiles: ((paths: string[]) => Promise<unknown>) | undefined;
+            // resolves with the paths Medal imported; files it skipped (e.g. a clip of the same name is already in
+            // the library) or failed to import are left out
+            let importFiles: ((paths: string[]) => Promise<string[]>) | undefined;
             const handle = ipcMain.handle.bind(ipcMain);
             ipcMain.handle = (channel, listener) => {
                 if (channel === "contents:fileImport")
@@ -45,8 +53,8 @@ export default definePlugin({
             };
 
             // nativePlugins.ts gives native code `this.settings`; definePlugin's types don't know about it
-            const { settings } = this as unknown as { settings: { folder: string; }; };
-            const folder = settings.folder ||path.join(app.getPath("videos"), "MedalImport");
+            const { settings } = this as unknown as { settings: { folder: string; deleteAfterImport: boolean; }; };
+            const folder = settings.folder || path.join(app.getPath("videos"), "MedalImport");
             fs.mkdirSync(folder, { recursive: true });
             console.log(`[MedalMod] ClipFolderImport watching ${folder}`);
 
@@ -61,7 +69,16 @@ export default definePlugin({
                         if (!importFiles) throw new Error("Medal's import handler was not registered");
                         return importFiles([file]);
                     })
-                    .then(() => console.log(`[MedalMod] ClipFolderImport imported ${file}`))
+                    .then(async imported => {
+                        if (!imported?.includes(file)) return console.log(`[MedalMod] ClipFolderImport: Medal skipped ${file}`);
+                        console.log(`[MedalMod] ClipFolderImport imported ${file}`);
+                        // read at import time (settings come from disk), so the toggle applies without a restart
+                        if (settings.deleteAfterImport) {
+                            await fs.promises.unlink(file).then(
+                                () => console.log(`[MedalMod] ClipFolderImport deleted ${file}; Medal keeps its own copy`),
+                                e => console.error(`[MedalMod] ClipFolderImport imported ${file} but could not delete it`, e));
+                        }
+                    })
                     .catch(e => console.error(`[MedalMod] ClipFolderImport could not import ${file}`, e))
                     .finally(() => pending.delete(file));
             });
