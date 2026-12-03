@@ -1,7 +1,41 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { waitUntilWritten } from "../src/plugins/clipFolderImport/index.ts";
+import path from "node:path";
+
+import { parseRecorderName, patchNameParser, waitUntilWritten } from "../src/plugins/clipFolderImport/index.ts";
+
+test("reads the game and time from gpu-screen-recorder's names", () => {
+    assert.deepEqual(parseRecorderName("Fortnite - 2026-12-03 21-45-04"),
+        { gameName: "Fortnite", createdAt: new Date(2026, 11, 3, 21, 45, 4).getTime() });
+    assert.equal(parseRecorderName("Counter-Strike 2 - 2026-12-03_21-45-04")?.gameName, "Counter-Strike 2");
+});
+
+test("ignores other names and impossible dates", () => {
+    for (const name of ["Replay_2026-12-03_21-30-58", "MedalTVFortnite20261203214504", "Fortnite - 2026-02-30 21-45-04", "Fortnite - 2026-12-03 25-45-04", "Fortnite"])
+        assert.equal(parseRecorderName(name), null, name);
+});
+
+// the shape of Medal's clip-name parser in main.min.js (Medal 2648.673.1), with its own names
+const medalParser = "function OEe(e){const t=je.default.basename(e,je.default.extname(e));if(!t.startsWith(bEe))return null;return{gameName:\"medal\"}}";
+
+test("Medal's name parser asks the hook first, then falls back to its own", () => {
+    const patched = patchNameParser(medalParser);
+    assert.notEqual(patched, medalParser);
+    const parse = new Function("je", "bEe", `${patched};return OEe`)({ default: path }, "MedalTV");
+    (globalThis as any).__medalModParseClipName = (name: string) => name === "Fortnite - x" ? { gameName: "Fortnite" } : null;
+    try {
+        assert.deepEqual(parse("/clips/Fortnite - x.mp4"), { gameName: "Fortnite" });
+        assert.deepEqual(parse("/clips/MedalTVFoo.mp4"), { gameName: "medal" });
+        assert.equal(parse("/clips/other.mp4"), null);
+    } finally {
+        delete (globalThis as any).__medalModParseClipName;
+    }
+});
+
+test("leaves Medal's code alone when the parser changed", () => {
+    assert.equal(patchNameParser("function x(e){return null}"), "function x(e){return null}");
+});
 
 test("waits until the file size stops changing", async () => {
     const sizes = [0, 100, 250, 250];

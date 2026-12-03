@@ -13,9 +13,35 @@ export async function waitUntilWritten(file: string, size: (file: string) => Pro
     }
 }
 
+/**
+ * gpu-screen-recorder's names, "Fortnite - 2026-12-03 21-45-04" (also with "_" before the time), to the game and
+ * the local time they were recorded; null for any other name
+ */
+export function parseRecorderName(name: string): { gameName: string; createdAt: number; } | null {
+    const m = name.match(/^(.+) - (\d{4})-(\d\d)-(\d\d)[ _](\d\d)-(\d\d)-(\d\d)$/);
+    if (!m) return null;
+    const [y, mo, d, h, mi, s] = m.slice(2).map(Number);
+    const date = new Date(y, mo - 1, d, h, mi, s);
+    // Date rolls impossible dates over (Feb 30 -> Mar 2); those are not a recorder's
+    if (date.getMonth() !== mo - 1 || date.getDate() !== d || h > 23 || mi > 59 || s > 59) return null;
+    return { gameName: m[1].trim(), createdAt: date.getTime() };
+}
+
+// Medal's import reads a game and time only from names like its own clips' (MedalTV<Game><YYYYMMDDhhmmss>), in a
+// function of main.min.js that gets the file's name without extension as `t`. This makes it ask us first;
+// Medal then looks the game up by name itself (signed in, as when it imports its own clips).
+const NAME_PARSER = /(function \w+\(e\)\{const t=\w+\.default\.basename\(e,\w+\.default\.extname\(e\)\);)(if\(!t\.startsWith\(\w+\)\)return null;)/;
+const PARSE_HOOK = "__medalModParseClipName";
+
+/** Medal's main.min.js with its clip-name parser trying PARSE_HOOK first; unchanged if Medal changed the parser */
+export function patchNameParser(code: string) {
+    return code.replace(NAME_PARSER, `$1{const c=globalThis.${PARSE_HOOK}?.(t);if(c)return c}$2`);
+}
+
 // Medal's library import (the same one as dragging files in) is the main-process handler for
 // "contents:fileImport"; we grab it as Medal registers it and feed it every new video in the folder.
-// Files named like Medal's own clips (MedalTV<Game><YYYYMMDDhhmmss>-x.mp4) also get their game and date.
+// Files named like Medal's own clips (MedalTV<Game><YYYYMMDDhhmmss>-x.mp4) or gpu-screen-recorder's
+// (<Game> - YYYY-MM-DD HH-MM-SS.mp4) also get their game and date.
 export default definePlugin({
     name: "ClipFolderImport",
     description: "Adds every video saved into a folder to your Medal library, e.g. clips from gpu-screen-recorder or OBS",
@@ -32,6 +58,12 @@ export default definePlugin({
             type: "boolean",
             label: "Delete from the folder after importing",
             description: "Medal keeps its own copy in its Imports folder. Files Medal skips or fails to import are kept",
+            default: true,
+        },
+        detectGame: {
+            type: "boolean",
+            label: "Detect the game from the file name",
+            description: "For gpu-screen-recorder's names, like \"Fortnite - 2026-12-03 21-45-04.mp4\". Medal looks the game up by its name; if it finds none, the clip goes under Imported",
             default: true,
         },
     },
@@ -53,7 +85,22 @@ export default definePlugin({
             };
 
             // nativePlugins.ts gives native code `this.settings`; definePlugin's types don't know about it
-            const { settings } = this as unknown as { settings: { folder: string; deleteAfterImport: boolean; }; };
+            const { settings } = this as unknown as { settings: { folder: string; deleteAfterImport: boolean; detectGame: boolean; }; };
+
+            // this runs before Medal's main.min.js is loaded, so it can be edited as it compiles
+            const Module = require("module") as typeof import("module") & { prototype: { _compile(code: string, file: string): unknown; }; };
+            const compile = Module.prototype._compile;
+            Module.prototype._compile = function (code, file) {
+                if (file.endsWith(path.join("_app.asar", "main.min.js"))) {
+                    const patched = patchNameParser(code);
+                    if (patched === code) console.warn("[MedalMod] ClipFolderImport: Medal changed how it reads clip names; clips won't get their game from the name");
+                    code = patched;
+                }
+                return compile.call(this, code, file);
+            };
+            // the setting is read per file, so turning it off applies without a restart
+            (globalThis as any)[PARSE_HOOK] = (name: string) => settings.detectGame ? parseRecorderName(name) : null;
+
             const folder = settings.folder || path.join(app.getPath("videos"), "MedalImport");
             fs.mkdirSync(folder, { recursive: true });
             console.log(`[MedalMod] ClipFolderImport watching ${folder}`);
