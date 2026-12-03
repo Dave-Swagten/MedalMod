@@ -23,7 +23,7 @@ const medal = await MedalMod.getMedal();
 |---|---|
 | `navigate(path)` | Go to a page, e.g. `medal.navigate("/settings/medalmod")`. Also accepts a number for history (`-1` = back). |
 | `store` | Medal's [Redux](https://redux.js.org) store: `getState()`, `dispatch(action)` and `subscribe(listener)` |
-| `getLdFlag(name, fallback)` | Read a remote feature flag, e.g. `medal.getLdFlag("some-flag", false)` |
+| `getLdFlag(name, fallback)` | Read a remote feature flag, e.g. `medal.getLdFlag("ads-enabled", true)` |
 | `getUserId()` | The signed-in user's ID |
 
 ### Reading app state

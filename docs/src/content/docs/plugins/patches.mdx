@@ -54,6 +54,8 @@ After the patch, it calls the plugin instead:
 description:MedalMod.plugins["AdvancedSubtitle"].subtitle()
 ```
 
+For a bigger, real-world example, see [Example: AdBlock](/plugins/example-adblock/).
+
 ## The `find`
 
 The `find` picks which file the patch applies to. MedalMod checks every file Medal loads, and applies the patch to every file whose code contains the `find`. It can be a string or a RegExp, but a string is faster and usually enough.
