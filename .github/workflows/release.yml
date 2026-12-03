@@ -18,7 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          # `node --test test/` runs a folder only from Node 26 on
+          node-version: 26
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
