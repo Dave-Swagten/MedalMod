@@ -30,8 +30,8 @@ More in the docs: [Installing MedalMod](https://dave-swagten.github.io/MedalMod/
 
 Medal has no Linux app; [medaltv-linux](https://github.com/Dave-Swagten/medaltv-linux) runs Medal's Windows app on
 Linux and installs MedalMod with it (the latest release here, built from `main`). Your data lives in `~/.config/MedalMod`.
-The **ClipFolderImport** plugin imports clips from a recorder such as gpu-screen-recorder, since Medal's own recorder
-is Windows-only.
+Medal records clips there with its own hotkey and settings, through gpu-screen-recorder. The **ClipFolderImport**
+plugin adds clips from other recorders (OBS, gpu-screen-recorder's own app) that are saved into a folder.
 
 ## Develop
 
