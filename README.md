@@ -24,6 +24,8 @@ Your data lives in `%APPDATA%\MedalMod`, which updates and reinstalls never touc
 - `themes\*.css`, which you toggle under Settings > MedalMod > Themes
 - `plugins\*.js`, drop-in plugins (see below)
 
+More in the docs: [Installing MedalMod](https://dave-swagten.github.io/MedalMod/installing/) and [Adding Plugins & Themes](https://dave-swagten.github.io/MedalMod/installing/plugins-and-themes/).
+
 ### Linux
 
 Medal has no Linux app; [medaltv-linux](https://github.com/Dave-Swagten/medaltv-linux) runs Medal's Windows app on
@@ -43,7 +45,7 @@ npm test             # patch engine tests
 npm run typecheck
 ```
 
-Requires Node and the .NET 8 SDK.
+Requires Node and the .NET 8 SDK. Details: [Building from Source](https://dave-swagten.github.io/MedalMod/installing/from-source/).
 
 ## Docs
 
@@ -64,7 +66,25 @@ npm run docs
 - `src/main/updateHook.ts` makes Velopack apply updates without restarting, then starts `MedalModPatcher.exe --repair --wait --launch`.
 - `src/renderer/medal.ts` loads Medal's chunks by their stable file names and picks components by a snippet of their code, so nothing depends on minified export names.
 
+The docs explain Medal's side: [How Medal's Code Is Structured](https://dave-swagten.github.io/MedalMod/medal-code/) and [Finding Code](https://dave-swagten.github.io/MedalMod/medal-code/find-code/).
+
 ## Writing a plugin
+
+The [plugin docs](https://dave-swagten.github.io/MedalMod/plugins/) go through it step by step:
+
+| Page | What it covers |
+| --- | --- |
+| [Basic Plugin Setup](https://dave-swagten.github.io/MedalMod/plugins/) | The structure of a plugin |
+| [Patches](https://dave-swagten.github.io/MedalMod/plugins/patches/) | `find`, `match`, `replace`, `\i`, `$self`, and checking that a patch still applies |
+| [Plugin Settings](https://dave-swagten.github.io/MedalMod/plugins/options/) | Settings users change on the Plugins page |
+| [Using Medal's UI](https://dave-swagten.github.io/MedalMod/plugins/medal-ui/) | Building settings and panels from Medal's own components |
+| [Medal's APIs](https://dave-swagten.github.io/MedalMod/plugins/medal-apis/) | The globals and helpers Medal itself provides |
+| [Events & Clips](https://dave-swagten.github.io/MedalMod/plugins/events-and-clips/) | React to new clips and games; read or change the clip library |
+| [Native Code](https://dave-swagten.github.io/MedalMod/plugins/native/) | Code in Medal's main process, with full access to the PC |
+| [Writing Themes](https://dave-swagten.github.io/MedalMod/plugins/themes/) | Themes and QuickCSS |
+| [Example: AdBlock](https://dave-swagten.github.io/MedalMod/plugins/example-adblock/) | A whole plugin, from finding the code to the patch |
+
+In short:
 
 **Built-in:** add a folder in `src/plugins/` and list it in `src/plugins/index.ts`.
 
@@ -88,4 +108,4 @@ definePlugin({
 - `MedalMod.React` is Medal's own React.
 - Patches apply when Medal loads its files, so turning a patching plugin on or off needs a restart (the Plugins page offers one). A patch that stops matching after a Medal update is flagged on the Plugins page.
 - Patches are applied in the main process too, so keep DOM and React code inside functions.
-- Debug: start `current\Medal.exe --remote-debugging-port=9222` and attach Chrome DevTools via `chrome://inspect`. Add `--inspect=9229` for the main process.
+- Debug: start `current\Medal.exe --remote-debugging-port=9222` and attach Chrome DevTools via `chrome://inspect`. Add `--inspect=9229` for the main process. See [Finding Code](https://dave-swagten.github.io/MedalMod/medal-code/find-code/).
