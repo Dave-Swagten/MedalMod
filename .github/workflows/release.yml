@@ -1,0 +1,31 @@
+# Pushing a tag like v0.2.0 builds MedalMod and publishes a GitHub release with:
+#   medalmod-dist.zip    the built mod (main.js, preload.js, renderer.js), which medaltv-linux installs
+#   MedalModPatcher.exe  the Windows patcher
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # the patcher is Windows Forms, so it only builds on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: Compress-Archive -Path dist/* -DestinationPath medalmod-dist.zip
+      - run: gh release create "$env:GITHUB_REF_NAME" medalmod-dist.zip release/MedalModPatcher.exe --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
