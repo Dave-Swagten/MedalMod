@@ -73,10 +73,10 @@ There are two kinds of plugins. Both use exactly the same plugin object.
         Then add it to the list in `src/plugins/index.ts`:
 
         ```ts title="src/plugins/index.ts" ins={2,4}
-        import adBlock from "./adBlock/index.ts";
+        import clipFolderImport from "./clipFolderImport/index.ts";
         import helloWorld from "./helloWorld/index.ts";
 
-        export default [core, settings, themes, adBlock, helloWorld] as Plugin[];
+        export default [core, settings, themes, clipFolderImport, helloWorld] as Plugin[];
         ```
     </TabItem>
 </Tabs>
@@ -131,4 +131,4 @@ In Medal's window, `MedalMod` gives you:
 | `MedalMod.getSettingsUI()` | Medal's settings page components |
 | `MedalMod.getMedal()` | Medal's navigation, app state and feature flags. See [Medal's APIs](/plugins/medal-apis/) |
 
-For a complete worked example, see [Example: AdBlock](/plugins/example-adblock/).
+For a complete plugin, see the built-in [ClipFolderImport](https://github.com/Dave-Swagten/MedalMod/blob/main/src/plugins/clipFolderImport/index.ts), which uses options and native code.

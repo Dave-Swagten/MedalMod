@@ -16,13 +16,13 @@ test("ignores other names and impossible dates", () => {
         assert.equal(parseRecorderName(name), null, name);
 });
 
-// the shape of Medal's clip-name parser in main.min.js (Medal 2648.673.1), with its own names
-const medalParser = "function OEe(e){const t=je.default.basename(e,je.default.extname(e));if(!t.startsWith(bEe))return null;return{gameName:\"medal\"}}";
+// a stand-in with the same shape as Medal's minified clip-name parser (our own code, not Medal's)
+const medalParser = "function parse(e){const t=p.default.basename(e,p.default.extname(e));if(!t.startsWith(prefix))return null;return{gameName:\"medal\"}}";
 
 test("Medal's name parser asks the hook first, then falls back to its own", () => {
     const patched = patchNameParser(medalParser);
     assert.notEqual(patched, medalParser);
-    const parse = new Function("je", "bEe", `${patched};return OEe`)({ default: path }, "MedalTV");
+    const parse = new Function("p", "prefix", `${patched};return parse`)({ default: path }, "MedalTV");
     (globalThis as any).__medalModParseClipName = (name: string) => name === "Fortnite - x" ? { gameName: "Fortnite" } : null;
     try {
         assert.deepEqual(parse("/clips/Fortnite - x.mp4"), { gameName: "Fortnite" });

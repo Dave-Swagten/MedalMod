@@ -1,8 +1,18 @@
 # MedalMod
 
-A Vencord-style client mod for the Medal.tv desktop app: plugins that regex-patch Medal's frontend, themes and QuickCSS, and a **MedalMod** category in Medal's settings, built from Medal's own settings components.
+An unofficial, Vencord-style client mod for the Medal.tv desktop app: plugins that regex-patch Medal's frontend, themes and QuickCSS, and a **MedalMod** category in Medal's settings, built from Medal's own settings components.
+
+Questions, help and plugin ideas: [MedalMod Discord](https://discord.gg/mXCenfP9kk). Bugs: [GitHub issues](https://github.com/Dave-Swagten/MedalMod/issues).
+
+> [!WARNING]
+> MedalMod is not made, endorsed or supported by Medal. Modifying the Medal app may go against
+> [Medal's Terms](https://medal.tv/terms), under which Medal can suspend or delete accounts. Use it at your own
+> risk. A Medal update can break plugins at any time; please report that here, not to Medal's support.
+> MedalMod contains none of Medal's code: it changes Medal's app on your PC as it runs.
 
 ## Install
+
+### Windows
 
 Run `MedalModPatcher.exe` and click **Install**. The patcher also offers **Repair** and **Uninstall**. It needs the .NET 8 Desktop Runtime.
 
@@ -13,6 +23,13 @@ Your data lives in `%APPDATA%\MedalMod`, which updates and reinstalls never touc
 - `quickCss.css`
 - `themes\*.css`, which you toggle under Settings > MedalMod > Themes
 - `plugins\*.js`, drop-in plugins (see below)
+
+### Linux
+
+Medal has no Linux app; [medaltv-linux](https://github.com/Dave-Swagten/medaltv-linux) runs Medal's Windows app on
+Linux and installs MedalMod with it (the latest release here, built from `main`). Your data lives in `~/.config/MedalMod`.
+The **ClipFolderImport** plugin imports clips from a recorder such as gpu-screen-recorder, since Medal's own recorder
+is Windows-only.
 
 ## Develop
 
