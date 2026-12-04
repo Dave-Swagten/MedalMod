@@ -92,7 +92,7 @@ export function ThemesPage() {
     return (
         <UI.Page>
             <PageHeader icon="color-picker" title="Themes" description="Change how Medal looks. Click a theme to use it; it applies right away." />
-            <Group title="Colours" description="Medal's own look, or one of the built-in themes.">
+            <Group id="medalmod-theme-colours" title="Colours" description="Medal's own look, or one of the built-in themes.">
                 <div {...grid(5)}>
                     <ThemeCard name="Medal" note="Default" colours={MEDAL} active={!current} onClick={() => pickBuiltin(null)} />
                     {BUILTIN_THEMES.map(t => (
@@ -108,6 +108,7 @@ export function ThemesPage() {
                 </div>
             </Group>
             <Group
+                id="medalmod-theme-accent"
                 title="Accent"
                 description={current
                     ? <>Takes the place of Medal's green: <span className="text-foreground-0">{accentChoices(current).find(c => c.value === accent)?.label}</span></>
@@ -133,6 +134,7 @@ export function ThemesPage() {
                 </Card>
             </Group>
             <Group
+                id="medalmod-your-themes"
                 title="Your themes"
                 count={files?.length}
                 description="Any .css file in the themes folder. These go on top of the colours above, and can be combined."

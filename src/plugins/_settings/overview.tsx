@@ -2,7 +2,7 @@ import { BUILTIN_THEMES } from "../../shared/builtinThemes.ts";
 import { DISCORD_URL, GITHUB_URL, SITE_DOCS_URL } from "../../shared/constants.ts";
 import type { UpdateState } from "../../shared/ipc.ts";
 import { Changelog } from "./changelog.tsx";
-import { MEDAL_DEFAULT, START_PAGES } from "./startPage.ts";
+import { HOME, START_PAGES } from "./startPage.ts";
 import { Card, Dropdown, go, grid, Group, onUpdateStateChange, openExternal, SettingRow, UI, useRerender } from "./ui.tsx";
 
 const PLATFORMS: Record<string, string> = { win32: "Windows", linux: "Linux", darwin: "macOS" };
@@ -78,14 +78,13 @@ function updateText(u: UpdateState | null) {
         case "downloading": return `Downloading MedalMod ${u.version}…`;
         case "ready": return `MedalMod ${u.version} is ready. Restart Medal to start using it.`;
         case "error": return `The last update failed: ${u.error}`;
-        case "unsupported": return u.reason;
     }
 }
 
 /** Start page and updates, as rows in one card like Medal's own settings */
 function Settings({ update }: { update: UpdateState | null; }) {
     const rerender = useRerender();
-    const startPage = MedalMod.settings.startPage ?? MEDAL_DEFAULT;
+    const startPage = MedalMod.settings.startPage ?? HOME;
     const auto = MedalMod.settings.autoUpdate ?? true;
     const status = update?.status;
     const action = status === "unsupported"
@@ -104,7 +103,7 @@ function Settings({ update }: { update: UpdateState | null; }) {
                         value={startPage}
                         groups={START_PAGES}
                         onChange={path => {
-                            if (path === MEDAL_DEFAULT) delete MedalMod.settings.startPage;
+                            if (path === HOME) delete MedalMod.settings.startPage;
                             else MedalMod.settings.startPage = path;
                             MedalMod.saveSettings();
                             rerender();
@@ -128,9 +127,11 @@ function Settings({ update }: { update: UpdateState | null; }) {
                         />
                     </SettingRow>
                 )}
-                <SettingRow id="medalmod-update-status" title="Updates" description={updateText(update)}>
-                    {action}
-                </SettingRow>
+                {action && (
+                    <SettingRow id="medalmod-update-status" title="Updates" description={updateText(update)}>
+                        {action}
+                    </SettingRow>
+                )}
             </div>
         </Group>
     );
@@ -152,9 +153,9 @@ function LinkRow({ icon, label, description, external, onClick }: { icon: string
     );
 }
 
-function LinkCard({ title, children }: { title: string; children?: any; }) {
+function LinkCard({ id, title, children }: { id: string; title: string; children?: any; }) {
     return (
-        <Card className="gap-0 overflow-hidden" style={{ padding: 0 }}>
+        <Card id={id} className="gap-0 overflow-hidden" style={{ padding: 0 }}>
             <span className="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-foreground-500">{title}</span>
             <div className="flex flex-col divide-y divide-stroke-0/16">{children}</div>
         </Card>
@@ -165,13 +166,13 @@ function LinkCard({ title, children }: { title: string; children?: any; }) {
 function Footer() {
     return (
         <div {...grid(2)}>
-            <LinkCard title="Your files">
+            <LinkCard id="medalmod-your-files" title="Your files">
                 <LinkRow icon="shapes-filled" label="Plugins folder" description="Drop-in plugins (.js)" onClick={() => MedalModNative.openFolder("plugins")} />
                 <LinkRow icon="color-picker" label="Themes folder" description="Your themes (.css)" onClick={() => MedalModNative.openFolder("themes")} />
                 <LinkRow icon="code" label="QuickCSS" description="Small CSS tweaks of your own" onClick={() => go("/settings/medalmod-css")} />
                 <LinkRow icon="library-filled" label="Data folder" description="Settings and everything above" onClick={() => MedalModNative.openFolder("data")} />
             </LinkCard>
-            <LinkCard title="Help and community">
+            <LinkCard id="medalmod-help" title="Help and community">
                 <LinkRow icon="info-filled" label="Documentation" description="Guides for plugins and themes" external onClick={() => openExternal(SITE_DOCS_URL)} />
                 <LinkRow icon="social-discord" label="Discord" description="Questions and plugin ideas" external onClick={() => openExternal(DISCORD_URL)} />
                 <LinkRow icon="link" label="GitHub" description="Source code and releases" external onClick={() => openExternal(GITHUB_URL)} />

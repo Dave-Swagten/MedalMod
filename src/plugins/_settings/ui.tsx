@@ -54,9 +54,9 @@ export function Heading({ title, count, description, action }: { title: string; 
 }
 
 /** A heading and what goes under it */
-export function Group({ children, ...heading }: Parameters<typeof Heading>[0] & { children?: any; }) {
+export function Group({ id, children, ...heading }: Parameters<typeof Heading>[0] & { id?: string; children?: any; }) {
     return (
-        <div className="flex w-full flex-col gap-3">
+        <div id={id} className="flex w-full flex-col gap-3">
             <Heading {...heading} />
             {children}
         </div>
@@ -66,6 +66,8 @@ export function Group({ children, ...heading }: Parameters<typeof Heading>[0] & 
 export const grid = (columns: number, extra = "") => ({ className: `grid w-full gap-3 ${extra}`, style: { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } });
 
 interface CardProps {
+    /** Lets Medal's settings search scroll to it */
+    id?: string;
     children?: any;
     className?: string;
     style?: Record<string, string | number>;
@@ -78,13 +80,14 @@ interface CardProps {
 }
 
 /** A rounded card; with onClick the whole card is a button */
-export function Card({ children, className = "", style, tone = "default", selected, onClick, title }: CardProps) {
+export function Card({ id, children, className = "", style, tone = "default", selected, onClick, title }: CardProps) {
     const look = tone === "brand"
         ? "border-brand-primary-700 bg-brand-primary-950"
         : `bg-second-layer ${selected ? "border-brand-primary-400" : "border-stroke-0/16"}`;
     const clickable = onClick ? `cursor-pointer transition-colors ${selected ? "" : "hover:border-stroke-0/40"}` : "";
     return (
         <div
+            id={id}
             className={`flex min-w-0 flex-col gap-3 rounded-xl border p-4 ${look} ${clickable} ${className}`}
             style={selected ? { boxShadow: "0 0 0 1px var(--color-brand-primary-400)", ...style } : style}
             title={title}

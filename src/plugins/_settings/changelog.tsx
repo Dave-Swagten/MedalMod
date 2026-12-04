@@ -132,6 +132,7 @@ export function Changelog() {
 
     return (
         <Group
+            id="medalmod-whats-new"
             title="What's new"
             description={<>Release notes from <Link href={`${GITHUB_URL}/releases`}>GitHub</Link>.</>}
         >

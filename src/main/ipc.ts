@@ -6,6 +6,7 @@ import { BUILTIN_THEMES, builtinThemeCss, isBuiltinTheme } from "../shared/built
 import type { Settings } from "../shared/definePlugin.ts";
 import { type Folder, IPC } from "../shared/ipc.ts";
 import { patchFailures } from "./filePatcher.ts";
+import { relaunch } from "./relaunch.ts";
 import { DATA_DIR, PLUGINS_DIR, QUICK_CSS_FILE, readSettings, SETTINGS_FILE, THEMES_DIR } from "./paths.ts";
 import { checkForUpdates, getReleases, getUpdateState } from "./updater.ts";
 import { userPluginsPrelude } from "./userPlugins.ts";
@@ -38,7 +39,7 @@ const FOLDERS: Record<Folder, string> = { plugins: PLUGINS_DIR, themes: THEMES_D
 ipcMain.handle(IPC.OPEN_FOLDER, (_, folder: Folder) => FOLDERS[folder] && shell.openPath(FOLDERS[folder]));
 
 ipcMain.handle(IPC.GET_PATCH_FAILURES, () => patchFailures);
-ipcMain.handle(IPC.RELAUNCH, () => { app.relaunch(); app.exit(0); });
+ipcMain.handle(IPC.RELAUNCH, () => relaunch());
 ipcMain.handle(IPC.GET_INFO, () => ({ medalVersion: app.getVersion(), platform: process.platform }));
 ipcMain.handle(IPC.GET_UPDATE_STATE, () => getUpdateState());
 ipcMain.handle(IPC.GET_RELEASES, () => getReleases());

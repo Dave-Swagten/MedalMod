@@ -2,15 +2,14 @@
 
 import type { DropdownGroup } from "./ui.tsx";
 
-/** The dropdown's value for "leave it to Medal" */
-export const MEDAL_DEFAULT = "default";
+/** Medal opens on Home by itself, so Home is the default and needs no setting */
+export const HOME = "/home";
 
 /** Pages you can start on, as the dropdown shows them */
 export const START_PAGES: DropdownGroup[] = [
     {
         options: [
-            { value: MEDAL_DEFAULT, label: "Medal's default" },
-            { value: "/home", label: "Home" },
+            { value: HOME, label: "Home" },
         ],
     },
     {
@@ -34,7 +33,7 @@ export const START_PAGES: DropdownGroup[] = [
     },
 ];
 
-const isStartPage = (path: string) => path !== MEDAL_DEFAULT && START_PAGES.some(g => g.options.some(o => o.value === path));
+const isStartPage = (path: string) => path !== HOME && START_PAGES.some(g => g.options.some(o => o.value === path));
 
 /** Where Medal lands by itself when it starts; any other page means it (or you) went somewhere on purpose */
 const LANDING = new Set(["/", "/home", "/library"]);

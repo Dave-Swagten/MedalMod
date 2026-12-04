@@ -8,7 +8,7 @@ function PluginCard({ plugin, failed, onToggle, onSettings }: { plugin: Plugin; 
     const on = MedalMod.isEnabled(plugin);
     const hasOptions = Object.keys(plugin.options ?? {}).length > 0;
     return (
-        <Card>
+        <Card id={`medalmod-plugin-${plugin.name}`}>
             <div className="flex items-start justify-between gap-3">
                 {/* a plugin that is off is faded, its switch is not */}
                 <div className="flex min-w-0 flex-col gap-1.5" style={on ? undefined : { opacity: 0.6 }}>

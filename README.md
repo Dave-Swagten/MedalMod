@@ -82,7 +82,7 @@
     <td valign="top">
       1. Download <code>MedalModPatcher.exe</code> from the <a href="https://github.com/Dave-Swagten/MedalMod/releases/latest">latest release</a>.<br>
       2. Run it and click <b>Install</b>.<br>
-      3. Open Medal: you'll find <b>MedalMod</b> at the bottom of its settings.<br><br>
+      3. Open Medal: you'll find <b>MedalMod</b> at the top of its settings.<br><br>
       <sub>Needs the .NET 8 Desktop Runtime. The patcher also offers <b>Repair</b> and <b>Uninstall</b>.</sub>
     </td>
     <td valign="top">
