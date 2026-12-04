@@ -213,7 +213,18 @@ The docs explain Medal's side: [How Medal's Code Is Structured](https://dave-swa
 
 Questions, help and plugin ideas: **[MedalMod Discord](https://discord.gg/mXCenfP9kk)**. Bugs: [GitHub issues](https://github.com/Dave-Swagten/MedalMod/issues).
 
-## License
+## ⚖️ Legal
+
+- MedalMod is an independent, unofficial project. It is not affiliated with, made, endorsed or supported by
+  Medal B.V.
+- Medal and Medal.tv are trademarks of Medal B.V. The name is used only to say which app MedalMod works with.
+  MedalMod's logo and artwork are its own, not Medal's.
+- This repo and its releases contain none of Medal's code, files, artwork or other assets. MedalMod changes the
+  Medal app already installed on your PC, in memory as it runs. Medal's own files keep their contents (the patcher only renames `app.asar` so MedalMod's
+  loader starts first).
+- Using it needs your own Medal account and follows Medal's terms for that account; see the warning above.
+- **From Medal?** If something here concerns you, please [open an issue](https://github.com/Dave-Swagten/MedalMod/issues)
+  or reach out on [Discord](https://discord.gg/mXCenfP9kk), and it will be looked at and answered.
 
 [GPL-3.0](LICENSE). Medal itself is Medal B.V.'s and is not covered by this license.
 
