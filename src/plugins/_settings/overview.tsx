@@ -1,33 +1,71 @@
-import { BUILTIN_THEMES } from "../../shared/catppuccin.ts";
+import { BUILTIN_THEMES } from "../../shared/builtinThemes.ts";
 import { DISCORD_URL, GITHUB_URL, SITE_DOCS_URL } from "../../shared/constants.ts";
 import type { UpdateState } from "../../shared/ipc.ts";
-import { Action, Card, go, grid, Group, onUpdateStateChange, openExternal, PageHeader, SettingRow, Stat, UI, useRerender } from "./ui.tsx";
+import { Changelog } from "./changelog.tsx";
+import { MEDAL_DEFAULT, START_PAGES } from "./startPage.ts";
+import { Card, Dropdown, go, grid, Group, onUpdateStateChange, openExternal, SettingRow, UI, useRerender } from "./ui.tsx";
 
 const PLATFORMS: Record<string, string> = { win32: "Windows", linux: "Linux", darwin: "macOS" };
 
-function Hero({ info, on, total, update }: { info: { medalVersion: string; platform: string; } | null; on: number; total: number; update: UpdateState | null; }) {
+/** A big clickable number or word, centred, e.g. "4 / 5 · Plugins on" */
+function Tile({ icon, label, value, colour, onClick }: { icon: string; label: string; value: any; colour?: string; onClick(): void; }) {
+    return (
+        <Card onClick={onClick} className="items-center justify-center gap-1 py-5 text-center">
+            <span className="mb-1 flex size-8 items-center justify-center rounded-lg bg-neutral-0/8" style={{ color: colour ?? "var(--color-foreground-300)" }}>
+                <UI.Icon shape={icon} size={18} />
+            </span>
+            <span className="max-w-full truncate text-2xl font-bold" style={{ color: colour ?? "var(--color-foreground-0)" }}>{value}</span>
+            <span className="text-xs font-semibold text-foreground-300">{label}</span>
+        </Card>
+    );
+}
+
+interface StatusProps {
+    info: { medalVersion: string; platform: string; } | null;
+    update: UpdateState | null;
+    on: number;
+    total: number;
+    theme: string;
+    failed: number | null;
+}
+
+/** Version, what's on, and the restart button */
+function Status({ info, update, on, total, theme, failed }: StatusProps) {
     const ready = update?.status === "ready" ? update.version : null;
     return (
-        <Card tone="brand" className="w-full flex-row items-center justify-between gap-6 p-5">
-            <div className="flex min-w-0 flex-col gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xl font-bold text-foreground-0">MedalMod</span>
-                    <UI.Badge variant="brand">{MEDALMOD_VERSION}</UI.Badge>
-                    {ready ? <UI.Badge variant="info">{ready} ready</UI.Badge> : <UI.Badge variant="success">Running</UI.Badge>}
-                </div>
-                <span className="text-sm text-foreground-300">
+        <>
+            <Card tone="brand" className="w-full gap-4 p-5">
+                <div className="flex items-center gap-4">
+                    <span className="shrink-0 text-brand-primary-400"><UI.Icon shape="medal-shield-filled" size={40} /></span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xl font-bold text-foreground-0">MedalMod</span>
+                            <UI.Badge variant="brand">{MEDALMOD_VERSION}</UI.Badge>
+                            {ready ? <UI.Badge variant="info">{ready} ready</UI.Badge> : <UI.Badge variant="success">Running</UI.Badge>}
+                        </div>
+                        <span className="text-sm text-foreground-300">
+                            {ready
+                                ? <>MedalMod {ready} is downloaded. Restart Medal to start using it.</>
+                                : info ? <>In Medal {info.medalVersion} on {PLATFORMS[info.platform] ?? info.platform}</> : "Plugins and themes for Medal"}
+                        </span>
+                    </div>
                     {ready
-                        ? <>MedalMod {ready} is downloaded. Restart Medal to start using it.</>
-                        : <>
-                            {on} of {total} plugins on
-                            {info && <> in Medal {info.medalVersion} on {PLATFORMS[info.platform] ?? info.platform}</>}.
-                        </>}
-                </span>
+                        ? <UI.Btn variant="brand" size="md" className="shrink-0" onClick={() => MedalModNative.relaunch()}>Restart to update</UI.Btn>
+                        : <UI.Btn variant="secondary" size="md" className="shrink-0" onClick={() => MedalModNative.relaunch()}>Restart Medal</UI.Btn>}
+                </div>
+            </Card>
+            <div {...grid(3)}>
+                <Tile icon="shapes-filled" label="Plugins on" value={`${on} / ${total}`} onClick={() => go("/settings/medalmod-plugins")} />
+                <Tile icon="color-picker" label="Theme" value={theme} onClick={() => go("/settings/medalmod-themes")} />
+                <Tile
+                    icon={failed ? "warning-filled" : "check-circle-filled"}
+                    label="Changes to Medal"
+                    value={failed == null ? "…" : failed ? `${failed} didn't apply` : "All applied"}
+                    colour={failed ? "var(--color-danger-400)" : undefined}
+                    onClick={() => go("/settings/medalmod-plugins")}
+                />
             </div>
-            {ready
-                ? <UI.Btn variant="brand" size="md" className="shrink-0" onClick={() => MedalModNative.relaunch()}>Restart to update</UI.Btn>
-                : <span className="shrink-0 text-brand-primary-400"><UI.Icon shape="medal-shield-filled" size={48} /></span>}
-        </Card>
+        </>
     );
 }
 
@@ -44,49 +82,102 @@ function updateText(u: UpdateState | null) {
     }
 }
 
-function Updates({ update }: { update: UpdateState | null; }) {
+/** Start page and updates, as rows in one card like Medal's own settings */
+function Settings({ update }: { update: UpdateState | null; }) {
     const rerender = useRerender();
+    const startPage = MedalMod.settings.startPage ?? MEDAL_DEFAULT;
     const auto = MedalMod.settings.autoUpdate ?? true;
     const status = update?.status;
-    const action = status === "ready"
-        ? <UI.Btn variant="brand" size="md" onClick={() => MedalModNative.relaunch()}>Restart to update</UI.Btn>
-        : status === "available"
-            ? <UI.Btn variant="brand" size="md" onClick={() => MedalModNative.checkForUpdates(true)}>Update now</UI.Btn>
-            : <UI.Btn variant="secondary" size="md" disabled={status === "checking" || status === "downloading"} onClick={() => MedalModNative.checkForUpdates()}>Check now</UI.Btn>;
+    const action = status === "unsupported"
+        ? null
+        : status === "ready"
+            ? <UI.Btn variant="brand" size="md" onClick={() => MedalModNative.relaunch()}>Restart to update</UI.Btn>
+            : status === "available"
+                ? <UI.Btn variant="brand" size="md" onClick={() => MedalModNative.checkForUpdates(true)}>Update now</UI.Btn>
+                : <UI.Btn variant="secondary" size="md" disabled={status === "checking" || status === "downloading"} onClick={() => MedalModNative.checkForUpdates()}>Check now</UI.Btn>;
 
-    if (status === "unsupported") {
-        return (
-            <Group title="Updates">
-                <Card className="w-full flex-row items-center gap-3">
-                    <span className="text-foreground-500"><UI.Icon shape="refresh" size={20} /></span>
-                    <span className="text-sm text-foreground-300">{update!.reason}</span>
-                </Card>
-            </Group>
-        );
-    }
     return (
-        <Group title="Updates">
+        <Group title="Settings">
             <div className="flex w-full flex-col divide-y divide-stroke-0/16 rounded-xl border border-stroke-0/16 bg-second-layer px-4 [&>*]:py-4">
-                <SettingRow
-                    id="medalmod-auto-update"
-                    title="Update automatically"
-                    description="Downloads new versions in the background. They start the next time Medal starts."
-                >
-                    <UI.Switch
-                        checked={auto}
-                        onCheckedChange={(v: boolean) => {
-                            MedalMod.settings.autoUpdate = v;
+                <SettingRow id="medalmod-start-page" title="Start Medal on" description="The page Medal opens on when it starts.">
+                    <Dropdown
+                        value={startPage}
+                        groups={START_PAGES}
+                        onChange={path => {
+                            if (path === MEDAL_DEFAULT) delete MedalMod.settings.startPage;
+                            else MedalMod.settings.startPage = path;
                             MedalMod.saveSettings();
                             rerender();
-                            if (v) MedalModNative.checkForUpdates();
                         }}
                     />
                 </SettingRow>
-                <SettingRow id="medalmod-update-status" title={`Version ${MEDALMOD_VERSION}`} description={updateText(update)}>
+                {status !== "unsupported" && (
+                    <SettingRow
+                        id="medalmod-auto-update"
+                        title="Update automatically"
+                        description="Downloads new versions in the background. They start the next time Medal starts."
+                    >
+                        <UI.Switch
+                            checked={auto}
+                            onCheckedChange={(v: boolean) => {
+                                MedalMod.settings.autoUpdate = v;
+                                MedalMod.saveSettings();
+                                rerender();
+                                if (v) MedalModNative.checkForUpdates();
+                            }}
+                        />
+                    </SettingRow>
+                )}
+                <SettingRow id="medalmod-update-status" title="Updates" description={updateText(update)}>
                     {action}
                 </SettingRow>
             </div>
         </Group>
+    );
+}
+
+/** One line of a footer card: icon, name, what it does, and where it goes */
+function LinkRow({ icon, label, description, external, onClick }: { icon: string; label: string; description: string; external?: boolean; onClick(): void; }) {
+    return (
+        <button className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-neutral-0/4" onClick={onClick}>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-neutral-0/8 text-foreground-300">
+                <UI.Icon shape={icon} size={16} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-medium text-foreground-0">{label}</span>
+                <span className="truncate text-xs text-foreground-500">{description}</span>
+            </span>
+            <span className="shrink-0 text-foreground-500"><UI.Icon shape={external ? "external-link" : "chevron-right"} size={16} /></span>
+        </button>
+    );
+}
+
+function LinkCard({ title, children }: { title: string; children?: any; }) {
+    return (
+        <Card className="gap-0 overflow-hidden" style={{ padding: 0 }}>
+            <span className="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-foreground-500">{title}</span>
+            <div className="flex flex-col divide-y divide-stroke-0/16">{children}</div>
+        </Card>
+    );
+}
+
+/** Your MedalMod files on the left, help and community on the right */
+function Footer() {
+    return (
+        <div {...grid(2)}>
+            <LinkCard title="Your files">
+                <LinkRow icon="shapes-filled" label="Plugins folder" description="Drop-in plugins (.js)" onClick={() => MedalModNative.openFolder("plugins")} />
+                <LinkRow icon="color-picker" label="Themes folder" description="Your themes (.css)" onClick={() => MedalModNative.openFolder("themes")} />
+                <LinkRow icon="code" label="QuickCSS" description="Small CSS tweaks of your own" onClick={() => go("/settings/medalmod-css")} />
+                <LinkRow icon="library-filled" label="Data folder" description="Settings and everything above" onClick={() => MedalModNative.openFolder("data")} />
+            </LinkCard>
+            <LinkCard title="Help and community">
+                <LinkRow icon="info-filled" label="Documentation" description="Guides for plugins and themes" external onClick={() => openExternal(SITE_DOCS_URL)} />
+                <LinkRow icon="social-discord" label="Discord" description="Questions and plugin ideas" external onClick={() => openExternal(DISCORD_URL)} />
+                <LinkRow icon="link" label="GitHub" description="Source code and releases" external onClick={() => openExternal(GITHUB_URL)} />
+                <LinkRow icon="warning-filled" label="Report a bug" description="Something broken? Tell us" external onClick={() => openExternal(`${GITHUB_URL}/issues`)} />
+            </LinkCard>
+        </div>
     );
 }
 
@@ -111,37 +202,17 @@ export function OverviewPage() {
 
     return (
         <UI.Page>
-            <PageHeader icon="medal-shield-filled" title="MedalMod" description="Plugins and themes for Medal." />
-            <Hero info={info} on={on} total={plugins.length} update={update} />
-            <div {...grid(3)}>
-                <Stat icon="shapes-filled" label="Plugins on" value={`${on} / ${plugins.length}`} onClick={() => go("/settings/medalmod-plugins")} />
-                <Stat icon="color-picker" label="Theme" value={themes.length > 1 ? `${theme} +${themes.length - 1}` : theme} onClick={() => go("/settings/medalmod-themes")} />
-                <Stat
-                    icon={failed ? "warning-filled" : "check-circle-filled"}
-                    label="Changes to Medal"
-                    value={failed == null ? "…" : failed ? `${failed} didn't apply` : "All applied"}
-                    colour={failed ? "var(--color-danger-400)" : undefined}
-                    onClick={() => go("/settings/medalmod-plugins")}
-                />
-            </div>
-            <Group title="Quick actions">
-                <div {...grid(3, "gap-2")}>
-                    <Action icon="refresh" label="Restart Medal" onClick={() => MedalModNative.relaunch()} />
-                    <Action icon="code" label="Edit QuickCSS" onClick={() => go("/settings/medalmod-css")} />
-                    <Action icon="library-filled" label="Data folder" onClick={() => MedalModNative.openFolder("data")} />
-                    <Action icon="shapes-filled" label="Plugins folder" onClick={() => MedalModNative.openFolder("plugins")} />
-                    <Action icon="color-picker" label="Themes folder" onClick={() => MedalModNative.openFolder("themes")} />
-                    <Action icon="info-filled" label="Documentation" onClick={() => openExternal(SITE_DOCS_URL)} />
-                </div>
-            </Group>
-            <Updates update={update} />
-            <Group title="Community" description="Questions, plugin ideas and bug reports.">
-                <div {...grid(3, "gap-2")}>
-                    <Action icon="social-discord" label="Discord" onClick={() => openExternal(DISCORD_URL)} />
-                    <Action icon="link" label="GitHub" onClick={() => openExternal(GITHUB_URL)} />
-                    <Action icon="warning-filled" label="Report a bug" onClick={() => openExternal(`${GITHUB_URL}/issues`)} />
-                </div>
-            </Group>
+            <Status
+                info={info}
+                update={update}
+                on={on}
+                total={plugins.length}
+                theme={themes.length > 1 ? `${theme} +${themes.length - 1}` : theme}
+                failed={failed}
+            />
+            <Settings update={update} />
+            <Changelog />
+            <Footer />
         </UI.Page>
     );
 }

@@ -78,6 +78,8 @@ export interface Settings {
     themeAccent?: string;
     /** Download and install new MedalMod releases by itself (Windows); on unless set to false */
     autoUpdate?: boolean;
+    /** The page Medal opens on, e.g. "/library/favorites"; unset is Medal's own choice */
+    startPage?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = { plugins: {}, enabledThemes: [] };

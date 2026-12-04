@@ -29,7 +29,14 @@ MedalMod comes with these, under **Settings > MedalMod**:
 - **AdBlock** (on by default) removes Medal's ads and the space around them.
 - **NoTelemetry** (on by default) stops Medal sending analytics, session recordings and crash reports. Medal's feature flags still load.
 - **ClipFolderImport** adds clips that other recorders save into a folder to your library.
-- **Catppuccin** themes on the **Themes** page: Latte, Frappé, Macchiato and Mocha, with an accent colour of your choice. Click a flavour to use it, or **Medal** for Medal's own colours. The accent can be picked while a flavour is on.
+- **ArrowSeek**: in the clip player, <kbd>←</kbd> and <kbd>→</kbd> skip back and forward (5 seconds by default, you can change it), and <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and next clip.
+- **OfflinePlayback**: clips saved on your PC already play without internet. Clips that only live on Medal's servers can't, and normally just keep loading; with this on, the player tells you so.
+- **Themes** on the **Themes** page: OLED, Catppuccin (Latte, Frappé, Macchiato, Mocha), Nord, Dracula, Gruvbox, Tokyo Night, Rosé Pine and Rosé Pine Dawn. Click one to use it, or **Medal** for Medal's own colours. Each theme has its own accent colours to pick from.
+
+The **Overview** page also has:
+
+- **Start Medal on**: the page Medal opens on when it starts, like Library, Favorites or Games. *Medal's default* leaves it to Medal.
+- **What's new**: the release notes of recent MedalMod versions.
 
 ## Themes
 

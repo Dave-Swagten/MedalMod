@@ -9,7 +9,7 @@ A theme is a plain `.css` file. Put it in `%APPDATA%\MedalMod\themes`, turn it o
 
 For small personal tweaks, use **Settings > MedalMod > QuickCSS** instead of a theme file.
 
-While a built-in Catppuccin theme is on, its palette is available as variables (`--ctp-base`, `--ctp-mauve`, `--ctp-accent` and so on), so QuickCSS can use the same colours.
+While a built-in theme is on, its palette is available as variables, so QuickCSS can use the same colours: `--theme-base`, `--theme-mantle`, `--theme-crust`, `--theme-surface0` to `--theme-surface2`, `--theme-overlay0` to `--theme-overlay2`, `--theme-text`, `--theme-subtext0`, `--theme-subtext1`, `--theme-accent` (the accent you picked), and each of the theme's accent colours by name (for example `--theme-red`). The Catppuccin themes also set the same colours as `--ctp-*` (`--ctp-base`, `--ctp-mauve`, `--ctp-accent` and so on).
 
 ## Medal's colors
 

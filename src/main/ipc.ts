@@ -2,12 +2,12 @@ import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { readdirSync, readFileSync, watch, writeFileSync } from "fs";
 import { basename, join } from "path";
 
-import { BUILTIN_THEMES, catppuccinCss, isBuiltinTheme } from "../shared/catppuccin.ts";
+import { BUILTIN_THEMES, builtinThemeCss, isBuiltinTheme } from "../shared/builtinThemes.ts";
 import type { Settings } from "../shared/definePlugin.ts";
 import { type Folder, IPC } from "../shared/ipc.ts";
 import { patchFailures } from "./filePatcher.ts";
 import { DATA_DIR, PLUGINS_DIR, QUICK_CSS_FILE, readSettings, SETTINGS_FILE, THEMES_DIR } from "./paths.ts";
-import { checkForUpdates, getUpdateState } from "./updater.ts";
+import { checkForUpdates, getReleases, getUpdateState } from "./updater.ts";
 import { userPluginsPrelude } from "./userPlugins.ts";
 
 const sendAll = (channel: string, ...args: unknown[]) => {
@@ -29,7 +29,7 @@ watch(QUICK_CSS_FILE, () => sendAll(IPC.QUICK_CSS_CHANGED, readFileSync(QUICK_CS
 // the built-in themes first, then the files in the themes folder
 ipcMain.handle(IPC.LIST_THEMES, () => [...BUILTIN_THEMES.map(t => t.id), ...readdirSync(THEMES_DIR).filter(f => f.endsWith(".css"))]);
 ipcMain.handle(IPC.GET_THEME, (_, file: string) => isBuiltinTheme(file)
-    ? catppuccinCss(file, readSettings().themeAccent)
+    ? builtinThemeCss(file, readSettings().themeAccent)
     // basename() keeps the renderer from reading anything outside the themes folder
     : readFileSync(join(THEMES_DIR, basename(file)), "utf8"));
 watch(THEMES_DIR, () => sendAll(IPC.THEMES_CHANGED));
@@ -41,4 +41,5 @@ ipcMain.handle(IPC.GET_PATCH_FAILURES, () => patchFailures);
 ipcMain.handle(IPC.RELAUNCH, () => { app.relaunch(); app.exit(0); });
 ipcMain.handle(IPC.GET_INFO, () => ({ medalVersion: app.getVersion(), platform: process.platform }));
 ipcMain.handle(IPC.GET_UPDATE_STATE, () => getUpdateState());
+ipcMain.handle(IPC.GET_RELEASES, () => getReleases());
 ipcMain.handle(IPC.CHECK_UPDATES, (_, download?: boolean) => checkForUpdates(download || undefined));

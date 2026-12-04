@@ -28,9 +28,9 @@ export async function getMedal(): Promise<any> {
 let settingsUI: ReturnType<typeof loadSettingsUI> | undefined;
 
 async function loadSettingsUI() {
-    const [config, row, header, toggle, button, icon, confirm, badge, search, tabs, empty, newButton, dialog] = await Promise.all(
+    const [config, row, header, toggle, button, icon, confirm, badge, search, tabs, empty, newButton, dialog, select] = await Promise.all(
         ["SettingConfig", "SettingRow", "SettingHeader", "SettingsSwitch", "MedalButton", "icon-assets-provider", "ConfirmationDialog",
-            "badge", "SearchInput", "getCssDimensions", "EmptyState", "Button", "DialogRootContext"].map(loadChunk)
+            "badge", "SearchInput", "getCssDimensions", "EmptyState", "Button", "DialogRootContext", "usePreviousValue"].map(loadChunk)
     );
     // memo() components are objects, not functions
     const memo = (mod: Record<string, unknown>, snippet: string): any => {
@@ -70,6 +70,17 @@ async function loadSettingsUI() {
         DialogTitle: findExport(dialog, '"data-slot":"dialog-title"'),
         DialogDescription: findExport(dialog, '"data-slot":"dialog-description"'),
         DialogFooter: findExport(dialog, '"data-slot":"dialog-footer"'),
+        /**
+         * Medal's dropdown: Select (items [{value, label}], value, onValueChange) > SelectTrigger > SelectValue, and
+         * SelectContent > SelectGroup > SelectLabel, SelectItem (value)
+         */
+        Select: findExport(select, '"data-slot":"select",'),
+        SelectTrigger: findExport(select, '"select-trigger"'),
+        SelectValue: findExport(select, '"select-value"'),
+        SelectContent: findExport(select, '"select-content"'),
+        SelectGroup: findExport(select, '"select-group"'),
+        SelectLabel: findExport(select, '"select-label"'),
+        SelectItem: findExport(select, '"select-item"'),
     };
 }
 

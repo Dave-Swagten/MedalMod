@@ -18,6 +18,7 @@ export const IPC = {
     CHECK_UPDATES: "MedalMod:checkUpdates",
     UPDATE_STATE_CHANGED: "MedalMod:updateStateChanged",
     OPEN_OVERVIEW: "MedalMod:openOverview",
+    GET_RELEASES: "MedalMod:getReleases",
 } as const;
 
 /** Where MedalMod's own updater is (Windows only; on Linux, medaltv-linux updates MedalMod) */
@@ -32,5 +33,8 @@ export type UpdateState =
     /** downloaded and in place; a restart starts it */
     | { status: "ready"; version: string; }
     | { status: "error"; error: string; };
+
+/** A MedalMod release on GitHub, for the changelog */
+export interface ReleaseNotes { version: string; name: string; date: string; body: string; url: string; }
 
 export type Folder = "plugins" | "themes" | "data";

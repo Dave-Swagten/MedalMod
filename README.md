@@ -50,7 +50,7 @@
     <td width="33%" valign="top">
       <img src="assets/icons/palette.svg" width="40" alt=""><br>
       <b>Themes</b><br>
-      <sub>Catppuccin in four flavours with an accent of your choice, or any <code>.css</code> file of your own.</sub>
+      <sub>OLED, Catppuccin, Nord, Dracula, Gruvbox, Tokyo Night and Rosé Pine, each with an accent of your choice, or any <code>.css</code> file of your own.</sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/icons/code.svg" width="40" alt=""><br>
@@ -117,8 +117,12 @@ More in the docs: [Installing MedalMod](https://dave-swagten.github.io/MedalMod/
 | **AdBlock** | Removes the ads in Medal, along with the space and "Remove Ads" buttons around them. On by default. |
 | **NoTelemetry** | Stops Medal sending analytics, session recordings and crash reports (Amplitude, Sentry, LaunchDarkly events). Medal's feature flags still load. On by default. |
 | **ClipFolderImport** | Adds every video saved into a folder to your Medal library, e.g. clips from OBS or gpu-screen-recorder. |
+| **ArrowSeek** | In the clip player, Left and Right skip back and forward in the clip, and Up and Down go to the previous and next clip. |
+| **OfflinePlayback** | Clips saved on your PC already play offline. Clips that only live on Medal's servers can't, and with this on the player says so instead of loading forever. |
 
 Plugins you add yourself show up below these, under **Your plugins**.
+
+The **Overview** page lets you pick the page Medal starts on (Library, Favorites, Games and so on) and shows what's new in recent MedalMod versions.
 
 ## 🎨 Themes
 
@@ -128,7 +132,7 @@ Plugins you add yourself show up below these, under **Your plugins**.
 
 Click a theme on **Settings › MedalMod › Themes** and it applies right away, no restart:
 
-- **Catppuccin** in Latte, Frappé, Macchiato and Mocha, with any of its 14 accent colours in place of Medal's green.
+- **Built-in themes**: OLED, Catppuccin (Latte, Frappé, Macchiato, Mocha), Nord, Dracula, Gruvbox, Tokyo Night, Rosé Pine and Rosé Pine Dawn, each with its own accent colours in place of Medal's green.
 - **Your own themes**: put a `.css` file in the themes folder. They go on top of the colours above and can be combined.
 - **QuickCSS** for small tweaks, applied after every theme.
 

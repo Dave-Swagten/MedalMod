@@ -136,6 +136,36 @@ export function RestartNotice({ text = "Restart Medal to apply your changes." }:
 
 export const input = "h-9 w-56 rounded-lg border border-stroke-0/16 bg-neutral-0/4 px-3 text-sm text-foreground-0 outline-none focus:border-stroke-0/40";
 
+export interface DropdownOption {
+    value: string;
+    /** In the list */
+    label: string;
+    /** On the closed dropdown, when the label alone doesn't say enough, e.g. "Library: Clips" for "Clips" */
+    selectedLabel?: string;
+}
+/** Options under an optional heading */
+export interface DropdownGroup { label?: string; options: DropdownOption[]; }
+
+/** Medal's own dropdown, with options in groups under headings */
+export function Dropdown({ value, onChange, groups, className = "w-56" }: { value: string; onChange(value: string): void; groups: DropdownGroup[]; className?: string; }) {
+    const options = groups.flatMap(g => g.options);
+    const items = options.map(o => ({ value: o.value, label: o.selectedLabel ?? o.label }));
+    return (
+        <UI.Select items={items} value={value} onValueChange={(v: string | null) => { if (v != null && v !== value) onChange(v); }}>
+            <UI.SelectTrigger className={className}><UI.SelectValue /></UI.SelectTrigger>
+            <UI.SelectContent align="start">
+                {groups.map((g, i) => (
+                    <UI.SelectGroup key={g.label ?? i}>
+                        {i > 0 && <div className="-mx-1 my-1 h-px bg-stroke-0/16" role="separator" />}
+                        {g.label && <UI.SelectLabel className="px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-foreground-500">{g.label}</UI.SelectLabel>}
+                        {g.options.map(o => <UI.SelectItem key={o.value} value={o.value}>{o.label}</UI.SelectItem>)}
+                    </UI.SelectGroup>
+                ))}
+            </UI.SelectContent>
+        </UI.Select>
+    );
+}
+
 export function SettingRow({ id, title, description, children }: { id: string; title: any; description?: any; children?: any; }) {
     return (
         <UI.Row
@@ -169,9 +199,11 @@ export function OptionControl({ plugin, name, option, onSaved }: { plugin: Plugi
             return <UI.Switch checked={!!value} onCheckedChange={(v: boolean) => save(v)} />;
         case "select":
             return (
-                <select className={input} value={String(value)} onChange={(e: any) => save(option.choices.find(c => String(c.value) === e.target.value)?.value)}>
-                    {option.choices.map(c => <option key={String(c.value)} value={String(c.value)}>{c.label}</option>)}
-                </select>
+                <Dropdown
+                    value={String(value)}
+                    onChange={v => save(option.choices.find(c => String(c.value) === v)?.value)}
+                    groups={[{ options: option.choices.map(c => ({ value: String(c.value), label: c.label })) }]}
+                />
             );
         default: {
             const isNumber = option.type === "number";

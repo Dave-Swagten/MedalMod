@@ -1,4 +1,4 @@
-import { ACCENT_CHOICES, BUILTIN_THEMES, DEFAULT_ACCENT, isBuiltinTheme, palette } from "../../shared/catppuccin.ts";
+import { accentChoices, accentOf, BUILTIN_THEMES, type BuiltinTheme, isBuiltinTheme } from "../../shared/builtinThemes.ts";
 import { Card, go, grid, Group, PageHeader, UI, useRerender } from "./ui.tsx";
 
 interface Colours { window: string; sidebar: string; card: string; text: string; muted: string; accent: string; }
@@ -77,37 +77,44 @@ export function ThemesPage() {
         themes.reloadThemes();
         rerender();
     };
-    // Medal's own look and the Catppuccin flavours all set Medal's colours, so one of them at a time
+    // Medal's own look and the built-in themes all set Medal's colours, so one of them at a time
     const pickBuiltin = (id: string | null) => save([...enabled.filter(f => !isBuiltinTheme(f)), ...(id && !enabled.includes(id) ? [id] : [])]);
     const toggleFile = (file: string) => save(enabled.includes(file) ? enabled.filter(f => f !== file) : [...enabled, file]);
 
-    const accent = MedalMod.settings.themeAccent ?? DEFAULT_ACCENT;
+    const chosen = MedalMod.settings.themeAccent;
     const current = BUILTIN_THEMES.find(t => enabled.includes(t.id));
-    const swatches = palette(current?.flavour ?? "mocha");
-    const coloursOf = (flavour: typeof BUILTIN_THEMES[number]["flavour"]): Colours => {
-        const p = palette(flavour);
-        return { window: p.mantle, sidebar: p.crust, card: p.surface0, text: p.text, muted: p.overlay0, accent: p[accent as keyof typeof p] ?? p.mauve };
+    const accent = current ? accentOf(current, chosen) : null;
+    const coloursOf = (t: BuiltinTheme): Colours => {
+        const c = t.colours;
+        return { window: c.mantle, sidebar: c.crust, card: c.surface0, text: c.text, muted: c.overlay0, accent: t.accents[accentOf(t, chosen)] };
     };
 
     return (
         <UI.Page>
             <PageHeader icon="color-picker" title="Themes" description="Change how Medal looks. Click a theme to use it; it applies right away." />
-            <Group title="Colours" description="Medal's own look, or one of the four Catppuccin flavours.">
+            <Group title="Colours" description="Medal's own look, or one of the built-in themes.">
                 <div {...grid(5)}>
                     <ThemeCard name="Medal" note="Default" colours={MEDAL} active={!current} onClick={() => pickBuiltin(null)} />
                     {BUILTIN_THEMES.map(t => (
-                        <ThemeCard key={t.id} name={t.short} note={t.flavour === "latte" ? "Light" : "Dark"} colours={coloursOf(t.flavour)} active={t.id === current?.id} onClick={() => pickBuiltin(t.id)} />
+                        <ThemeCard
+                            key={t.id}
+                            name={t.short}
+                            note={`${t.family === t.short || t.family === "MedalMod" ? "" : `${t.family} · `}${t.light ? "Light" : "Dark"}`}
+                            colours={coloursOf(t)}
+                            active={t.id === current?.id}
+                            onClick={() => pickBuiltin(t.id)}
+                        />
                     ))}
                 </div>
             </Group>
             <Group
                 title="Accent"
                 description={current
-                    ? <>Takes the place of Medal's green: <span className="text-foreground-0">{ACCENT_CHOICES.find(c => c.value === accent)?.label}</span></>
-                    : "Pick a Catppuccin flavour above to choose its accent colour."}
+                    ? <>Takes the place of Medal's green: <span className="text-foreground-0">{accentChoices(current).find(c => c.value === accent)?.label}</span></>
+                    : "Pick a theme above to choose its accent colour."}
             >
                 <Card className="w-full flex-row flex-wrap gap-2.5" style={current ? undefined : { opacity: 0.4, pointerEvents: "none" }}>
-                    {ACCENT_CHOICES.map(c => (
+                    {accentChoices(current ?? BUILTIN_THEMES[1]).map(c => (
                         <button
                             key={c.value}
                             title={c.label}
@@ -116,9 +123,9 @@ export function ThemesPage() {
                             disabled={!current}
                             className="size-8 cursor-pointer rounded-full transition-transform hover:scale-110"
                             style={{
-                                background: swatches[c.value],
+                                background: (current ?? BUILTIN_THEMES[1]).accents[c.value],
                                 // a ring in the card's colour, then one in the accent's, around the chosen one
-                                boxShadow: current && c.value === accent ? `0 0 0 3px var(--color-second-layer), 0 0 0 5px ${swatches[c.value]}` : undefined,
+                                boxShadow: current && c.value === accent ? `0 0 0 3px var(--color-second-layer), 0 0 0 5px ${current.accents[c.value]}` : undefined,
                             }}
                             onClick={() => { MedalMod.settings.themeAccent = c.value; MedalMod.saveSettings(); themes.reloadThemes(); rerender(); }}
                         />

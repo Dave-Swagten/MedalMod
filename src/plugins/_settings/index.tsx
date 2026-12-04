@@ -3,6 +3,7 @@ import definePlugin from "../../shared/definePlugin.ts";
 import { OverviewPage } from "./overview.tsx";
 import { PluginsPage } from "./plugins.tsx";
 import { QuickCssPage } from "./quickcss.tsx";
+import { applyStartPage } from "./startPage.ts";
 import { ThemesPage } from "./themes.tsx";
 import { go, setUI } from "./ui.tsx";
 
@@ -40,6 +41,7 @@ export default definePlugin({
     start() {
         // clicking MedalMod's update notification opens the Overview page
         MedalModNative.onOpenOverview(() => go("/settings/medalmod"));
+        applyStartPage().catch(e => console.error("[MedalMod] Couldn't open the start page", e));
     },
     async route(path: string) {
         setUI(await getSettingsUI());
