@@ -8,6 +8,7 @@ import { patchedProtocol } from "./filePatcher.ts";
 import "./ipc.ts";
 import "./nativePlugins.ts";
 import { hookUpdates } from "./updateHook.ts";
+import { startUpdater } from "./updater.ts";
 
 console.log("[MedalMod] Starting up...");
 
@@ -49,6 +50,12 @@ try {
     hookUpdates(createRequire(require.main!.filename)("velopack"));
 } catch (e) {
     console.error("[MedalMod] Could not hook Medal's updater; MedalMod will need a manual Repair after updates", e);
+}
+
+try {
+    startUpdater();
+} catch (e) {
+    console.error("[MedalMod] Could not start the updater", e);
 }
 
 console.log("[MedalMod] Loading Medal from", asarPath);

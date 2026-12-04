@@ -4,7 +4,7 @@ import { OverviewPage } from "./overview.tsx";
 import { PluginsPage } from "./plugins.tsx";
 import { QuickCssPage } from "./quickcss.tsx";
 import { ThemesPage } from "./themes.tsx";
-import { setUI } from "./ui.tsx";
+import { go, setUI } from "./ui.tsx";
 
 // path under /settings/, sidebar label, page
 const PAGES = [
@@ -37,6 +37,10 @@ export default definePlugin({
             },
         },
     ],
+    start() {
+        // clicking MedalMod's update notification opens the Overview page
+        MedalModNative.onOpenOverview(() => go("/settings/medalmod"));
+    },
     async route(path: string) {
         setUI(await getSettingsUI());
         return { Component: PAGES.find(p => p[0] === path)![2] };

@@ -44,6 +44,19 @@ Medal updates often, and every update replaces Medal's whole install folder. You
 
 If you ever reinstall Medal from scratch, run the patcher and click **Repair**.
 
+## MedalMod updates
+
+MedalMod updates itself, so you only run the patcher once. A little after Medal starts, and every few hours after that, it checks GitHub for a new release:
+
+- With **Update automatically** on (the default), it downloads the new version in the background and shows a notification. Click **Restart to update** on the **MedalMod** settings page, or just restart Medal whenever suits you.
+- With it off, you get a notification that an update is out, and **Update now** on the same page downloads it.
+
+The **Updates** section of the MedalMod settings page shows your version, when it last checked, and a **Check now** button. The patcher copy in `%APPDATA%\MedalMod` is updated along with it.
+
+:::note
+Automatic updates arrived in MedalMod 0.7.0. If you're on an older version, download the patcher once more and click **Repair**; after that it takes care of itself.
+:::
+
 :::tip
 If MedalMod can't load for any reason, Medal still starts, just without MedalMod. The **MedalMod** category in settings is missing when that happens. Running **Repair** fixes it.
 :::
@@ -58,7 +71,7 @@ Everything MedalMod stores is in `%APPDATA%\MedalMod`, outside Medal's folder, s
 | `quickCss.css` | Your QuickCSS |
 | `themes\` | Theme files (`.css`) |
 | `plugins\` | Drop-in plugins (`.js`) |
-| `MedalModPatcher.exe` | A copy of the patcher, used to repair MedalMod after Medal updates |
+| `MedalModPatcher.exe` | A copy of the patcher, used to repair MedalMod after Medal updates. MedalMod keeps it up to date |
 | `patcher.log` | What the patcher did and when |
 
 Paste `%APPDATA%\MedalMod` into the Explorer address bar to open the folder, or use the **Open MedalMod folder** link in the patcher.

@@ -2,6 +2,7 @@
 // so anything it lacks (some colours, gradients) is an inline style.
 import { getMedal, type SettingsUI } from "../../renderer/medal.ts";
 import type { Plugin, PluginOption } from "../../shared/definePlugin.ts";
+import type { UpdateState } from "../../shared/ipc.ts";
 
 // Medal's own bridge to its main process (exposed by Medal's preload)
 declare const MedalIPC: any;
@@ -12,6 +13,19 @@ export const setUI = (ui: SettingsUI) => { UI = ui; };
 
 export const openExternal = (url: string) => MedalIPC.openExternal(url);
 export const go = async (path: string) => (await getMedal()).navigate(path);
+
+const updateListeners = new Set<(state: UpdateState) => void>();
+let updateSubscribed = false;
+
+/** Calls `cb` whenever the updater's state changes; returns a function that stops it */
+export function onUpdateStateChange(cb: (state: UpdateState) => void) {
+    if (!updateSubscribed) {
+        updateSubscribed = true;
+        MedalModNative.onUpdateStateChange(state => { for (const l of updateListeners) l(state); });
+    }
+    updateListeners.add(cb);
+    return () => { updateListeners.delete(cb); };
+}
 
 /** Re-renders the component when called, for state kept outside React (MedalMod.settings) */
 export function useRerender() {

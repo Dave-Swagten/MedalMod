@@ -7,6 +7,7 @@ import type { Settings } from "../shared/definePlugin.ts";
 import { type Folder, IPC } from "../shared/ipc.ts";
 import { patchFailures } from "./filePatcher.ts";
 import { DATA_DIR, PLUGINS_DIR, QUICK_CSS_FILE, readSettings, SETTINGS_FILE, THEMES_DIR } from "./paths.ts";
+import { checkForUpdates, getUpdateState } from "./updater.ts";
 import { userPluginsPrelude } from "./userPlugins.ts";
 
 const sendAll = (channel: string, ...args: unknown[]) => {
@@ -39,3 +40,5 @@ ipcMain.handle(IPC.OPEN_FOLDER, (_, folder: Folder) => FOLDERS[folder] && shell.
 ipcMain.handle(IPC.GET_PATCH_FAILURES, () => patchFailures);
 ipcMain.handle(IPC.RELAUNCH, () => { app.relaunch(); app.exit(0); });
 ipcMain.handle(IPC.GET_INFO, () => ({ medalVersion: app.getVersion(), platform: process.platform }));
+ipcMain.handle(IPC.GET_UPDATE_STATE, () => getUpdateState());
+ipcMain.handle(IPC.CHECK_UPDATES, (_, download?: boolean) => checkForUpdates(download || undefined));

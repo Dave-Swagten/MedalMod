@@ -14,6 +14,23 @@ export const IPC = {
     CALL_NATIVE: "MedalMod:callNative",
     RELAUNCH: "MedalMod:relaunch",
     GET_INFO: "MedalMod:getInfo",
+    GET_UPDATE_STATE: "MedalMod:getUpdateState",
+    CHECK_UPDATES: "MedalMod:checkUpdates",
+    UPDATE_STATE_CHANGED: "MedalMod:updateStateChanged",
+    OPEN_OVERVIEW: "MedalMod:openOverview",
 } as const;
+
+/** Where MedalMod's own updater is (Windows only; on Linux, medaltv-linux updates MedalMod) */
+export type UpdateState =
+    | { status: "idle"; }
+    | { status: "unsupported"; reason: string; }
+    | { status: "checking"; }
+    | { status: "latest"; checkedAt: number; }
+    /** a newer release exists; automatic updates are off */
+    | { status: "available"; version: string; }
+    | { status: "downloading"; version: string; }
+    /** downloaded and in place; a restart starts it */
+    | { status: "ready"; version: string; }
+    | { status: "error"; error: string; };
 
 export type Folder = "plugins" | "themes" | "data";

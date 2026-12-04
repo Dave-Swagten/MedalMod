@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer, webFrame } from "electron";
 
 import type { Settings } from "./shared/definePlugin.ts";
-import { type Folder, IPC } from "./shared/ipc.ts";
+import { type Folder, IPC, type UpdateState } from "./shared/ipc.ts";
 
 const on = (channel: string, cb: (...args: any[]) => void) => { ipcRenderer.on(channel, (_, ...args) => cb(...args)); };
 
@@ -20,6 +20,11 @@ const MedalModNative = {
     callNative: (plugin: string, fn: string, args: unknown[]): Promise<any> => ipcRenderer.invoke(IPC.CALL_NATIVE, plugin, fn, args),
     relaunch: () => ipcRenderer.invoke(IPC.RELAUNCH),
     getInfo: (): Promise<{ medalVersion: string; platform: string; }> => ipcRenderer.invoke(IPC.GET_INFO),
+    getUpdateState: (): Promise<UpdateState> => ipcRenderer.invoke(IPC.GET_UPDATE_STATE),
+    /** Checks now; with download set, also downloads a new version even when automatic updates are off */
+    checkForUpdates: (download?: boolean) => ipcRenderer.invoke(IPC.CHECK_UPDATES, download),
+    onUpdateStateChange: (cb: (state: UpdateState) => void) => on(IPC.UPDATE_STATE_CHANGED, cb),
+    onOpenOverview: (cb: () => void) => on(IPC.OPEN_OVERVIEW, cb),
 };
 export type MedalModNative = typeof MedalModNative;
 

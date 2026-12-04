@@ -96,6 +96,9 @@
 Medal updates replace its whole install folder. MedalMod hooks Medal's updater, repairs itself after every update and
 restarts Medal. If Medal was reinstalled from scratch, open the patcher and click **Repair**.
 
+MedalMod updates itself too. On Windows it downloads new releases in the background and asks you to restart Medal
+(turn that off under Settings › MedalMod › Updates). On Linux, medaltv-linux updates it every time Medal starts.
+
 Your own files live in `%APPDATA%\MedalMod` on Windows and `~/.config/MedalMod` on Linux. Updates and reinstalls never touch them:
 
 | File | What it is |

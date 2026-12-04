@@ -76,6 +76,8 @@ export interface Settings {
     enabledThemes: string[];
     /** Accent colour of the built-in Catppuccin themes, e.g. "mauve" */
     themeAccent?: string;
+    /** Download and install new MedalMod releases by itself (Windows); on unless set to false */
+    autoUpdate?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = { plugins: {}, enabledThemes: [] };
