@@ -88,7 +88,7 @@
     <td valign="top">
       Medal has no Linux app. <a href="https://github.com/Dave-Swagten/medaltv-linux"><b>medaltv-linux</b></a> runs Medal's
       Windows app on Linux and installs MedalMod with it, so there's nothing else to do.<br><br>
-      <sub>Medal records clips there with its own hotkey, through gpu-screen-recorder.</sub>
+      <sub>Medal records clips there with its own hotkey, through gpu-screen-recorder. <a href="https://www.youtube.com/watch?v=wJdrtv_thsE">See it in one minute</a>.</sub>
     </td>
   </tr>
 </table>
