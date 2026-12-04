@@ -7,7 +7,9 @@ sidebar:
 
 A theme is a plain `.css` file. Put it in `%APPDATA%\MedalMod\themes`, turn it on under **Settings > MedalMod > Themes**, and it applies to Medal's main window. Themes reload whenever you save the file, so you can edit and watch the result live.
 
-For small personal tweaks, use QuickCSS on the same page instead of a theme file.
+For small personal tweaks, use **Settings > MedalMod > QuickCSS** instead of a theme file.
+
+While a built-in Catppuccin theme is on, its palette is available as variables (`--ctp-base`, `--ctp-mauve`, `--ctp-accent` and so on), so QuickCSS can use the same colours.
 
 ## Medal's colors
 

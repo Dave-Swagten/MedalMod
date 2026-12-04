@@ -13,6 +13,7 @@ export const IPC = {
     GET_PATCH_FAILURES: "MedalMod:getPatchFailures",
     CALL_NATIVE: "MedalMod:callNative",
     RELAUNCH: "MedalMod:relaunch",
+    GET_INFO: "MedalMod:getInfo",
 } as const;
 
 export type Folder = "plugins" | "themes" | "data";

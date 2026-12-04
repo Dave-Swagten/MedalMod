@@ -72,8 +72,10 @@ export interface PluginSettings {
 
 export interface Settings {
     plugins: Record<string, PluginSettings>;
-    /** File names in %APPDATA%\MedalMod\themes */
+    /** File names in %APPDATA%\MedalMod\themes, and ids of built-in themes */
     enabledThemes: string[];
+    /** Accent colour of the built-in Catppuccin themes, e.g. "mauve" */
+    themeAccent?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = { plugins: {}, enabledThemes: [] };

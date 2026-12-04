@@ -41,7 +41,14 @@ Don't bundle your own React. Components from two different copies of React can't
 | `RowHandler` | `children` | Wrapper for the control on the right of a row |
 | `Switch` | `checked`, `onCheckedChange` | Medal's on/off switch |
 | `Button` | `variant`, `size`, `onClick`, `disabled` | Medal's button. Variants include `primary`, `secondary` and `ghost-neutral`; sizes include `medium` and `large` |
+| `Btn` | `variant`, `size`, `onClick`, `disabled` | Medal's newer button. Variants `brand`, `primary`, `secondary`, `ghost`; sizes `xs` to `2xl` |
 | `Icon` | `shape`, `size`, `className` | One of Medal's icons, e.g. `shape: "settings-filled"` |
+| `Badge` | `variant`, `children` | A small label. Variants include `brand`, `secondary`, `success`, `warning`, `danger`, `info`, `outline` |
+| `SearchInput` | `input`, `onChange`, `placeholder` | Medal's search box; `input` is the text, `onChange` gets the input event |
+| `Tabs`, `TabsList`, `TabsTrigger` | `value`, `onValueChange`, `variant` | Tabs; `variant: "pill"` gives a row of pill buttons. Each `TabsTrigger` has a `value` |
+| `EmptyState` | `icon`, `header`, `subtext`, `button`, `compact` | The icon and text Medal shows for empty lists |
+| `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogFooter` | `open`, `onOpenChange` on `Dialog` | A modal dialog |
+| `ConfirmDialog` | `headerLabel`, `subHeaderLabel`, `confirmLabel`, `cancelLabel`, `onConfirm`, `onClose` | Medal's "Are you sure?" dialog |
 
 It returns a promise, because the components live in chunks Medal may not have loaded yet. Load them once, then render:
 

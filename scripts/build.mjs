@@ -6,8 +6,19 @@ import { builtinModules } from "module";
 // which only ever runs in the main process
 const nodeModules = ["electron", ...builtinModules, ...builtinModules.map(m => `node:${m}`)];
 
+// a release's tag, or the nearest tag plus commits for a local build
+function version() {
+    if (process.env.GITHUB_REF_NAME?.startsWith("v")) return process.env.GITHUB_REF_NAME;
+    try {
+        return execFileSync("git", ["describe", "--tags", "--dirty"], { encoding: "utf8" }).trim();
+    } catch {
+        return "dev";
+    }
+}
+
 const shared = {
     bundle: true,
+    define: { MEDALMOD_VERSION: JSON.stringify(version()) },
     sourcemap: "inline",
     logLevel: "info",
     jsx: "transform",

@@ -19,6 +19,7 @@ const MedalModNative = {
     getPatchFailures: (): Promise<Record<string, string[]>> => ipcRenderer.invoke(IPC.GET_PATCH_FAILURES),
     callNative: (plugin: string, fn: string, args: unknown[]): Promise<any> => ipcRenderer.invoke(IPC.CALL_NATIVE, plugin, fn, args),
     relaunch: () => ipcRenderer.invoke(IPC.RELAUNCH),
+    getInfo: (): Promise<{ medalVersion: string; platform: string; }> => ipcRenderer.invoke(IPC.GET_INFO),
 };
 export type MedalModNative = typeof MedalModNative;
 
