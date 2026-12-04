@@ -38,12 +38,12 @@
     <td width="33%" valign="top">
       <img src="assets/icons/ban.svg" width="40" alt=""><br>
       <b>No ads</b><br>
-      <sub>AdBlock removes Medal's ads, and the empty space and "Remove Ads" buttons around them.</sub>
+      <sub>AdBlock removes Medal's ads, and the empty space and "Remove Ads" buttons around them. On from the start.</sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/icons/eye-off.svg" width="40" alt=""><br>
       <b>No tracking</b><br>
-      <sub>NoTelemetry stops analytics, session recordings and crash reports. On from the start.</sub>
+      <sub>NoTelemetry stops analytics, session recordings and crash reports. Also on from the start.</sub>
     </td>
   </tr>
   <tr>
@@ -111,7 +111,7 @@ More in the docs: [Installing MedalMod](https://dave-swagten.github.io/MedalMod/
 
 | Plugin | What it does |
 | --- | --- |
-| **AdBlock** | Removes the ads in Medal, along with the space and "Remove Ads" buttons around them. |
+| **AdBlock** | Removes the ads in Medal, along with the space and "Remove Ads" buttons around them. On by default. |
 | **NoTelemetry** | Stops Medal sending analytics, session recordings and crash reports (Amplitude, Sentry, LaunchDarkly events). Medal's feature flags still load. On by default. |
 | **ClipFolderImport** | Adds every video saved into a folder to your Medal library, e.g. clips from OBS or gpu-screen-recorder. |
 

@@ -26,7 +26,7 @@ A plugin file that has a syntax error or crashes is skipped, and the rest of Med
 
 MedalMod comes with these, under **Settings > MedalMod**:
 
-- **AdBlock** removes Medal's ads and the space around them.
+- **AdBlock** (on by default) removes Medal's ads and the space around them.
 - **NoTelemetry** (on by default) stops Medal sending analytics, session recordings and crash reports. Medal's feature flags still load.
 - **ClipFolderImport** adds clips that other recorders save into a folder to your library.
 - **Catppuccin** themes on the **Themes** page: Latte, Frappé, Macchiato and Mocha, with an accent colour of your choice. Click a flavour to use it, or **Medal** for Medal's own colours. The accent can be picked while a flavour is on.

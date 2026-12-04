@@ -7,6 +7,7 @@ import definePlugin from "../../shared/definePlugin.ts";
 export default definePlugin({
     name: "AdBlock",
     description: "Removes the ads in Medal, along with the space and \"Remove Ads\" buttons around them",
+    enabledByDefault: true,
     patches: [
         {
             // app-wide provider that tells ad slots whether to render
