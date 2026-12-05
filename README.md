@@ -119,6 +119,7 @@ More in the docs: [Installing MedalMod](https://dave-swagten.github.io/MedalMod/
 | **ClipFolderImport** | Adds every video saved into a folder to your Medal library, e.g. clips from OBS or gpu-screen-recorder. |
 | **ArrowSeek** | In the clip player, Left and Right skip back and forward in the clip, and Up and Down go to the previous and next clip. |
 | **OfflinePlayback** | Clips saved on your PC already play offline. Clips that only live on Medal's servers can't, and with this on the player says so instead of loading forever. |
+| **BulkDownload** | Downloads lots of clips from your Medal cloud at once, picked by year and game, under **Library › More › Bulk download**. Clips that fail are tried again, and running it again only gets what's missing. On by default. |
 
 Plugins you add yourself show up below these, under **Your plugins**.
 

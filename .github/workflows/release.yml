@@ -1,18 +1,39 @@
 # Pushing a tag like v0.2.0 on a commit in main builds MedalMod and publishes a GitHub release with:
 #   medalmod-dist.zip    the built mod (main.js, preload.js, renderer.js), which medaltv-linux installs
 #   MedalModPatcher.exe  the Windows patcher
+#   SHA256SUMS           both files' SHA-256, which MedalMod's updater and medaltv-linux check before installing
+# Run it by hand (Actions › Release › Run workflow) with a tag to add SHA256SUMS to an older release.
 # medaltv-linux installs the latest release, so only main is released: a tag on any other branch fails.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to add SHA256SUMS to, like v0.8.1
+        required: true
 
 permissions:
   contents: write
 
 jobs:
+  checksums:
+    # an older release's own files, checksummed as they are
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p medalmod-dist.zip -p MedalModPatcher.exe
+          sha256sum medalmod-dist.zip MedalModPatcher.exe > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS -R "$GITHUB_REPOSITORY" --clobber
   release:
+    if: github.event_name == 'push'
     # the patcher is Windows Forms, so it only builds on Windows
     runs-on: windows-latest
     steps:
@@ -35,6 +56,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: Compress-Archive -Path dist/* -DestinationPath medalmod-dist.zip
-      - run: gh release create "$env:GITHUB_REF_NAME" medalmod-dist.zip release/MedalModPatcher.exe --generate-notes
+      - name: Checksums
+        shell: bash
+        run: |
+          cp release/MedalModPatcher.exe .
+          # written out so it's "<hash>  <name>" (sha256sum -c's format) whatever Git Bash's sha256sum prints
+          for f in medalmod-dist.zip MedalModPatcher.exe; do printf '%s  %s\n' "$(sha256sum < "$f" | cut -c1-64)" "$f"; done > SHA256SUMS
+          cat SHA256SUMS
+      - run: gh release create "$env:GITHUB_REF_NAME" medalmod-dist.zip MedalModPatcher.exe SHA256SUMS --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

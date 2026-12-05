@@ -6,7 +6,7 @@ import { join, resolve } from "path";
 
 import { IPC, type ReleaseNotes, type UpdateState } from "../shared/ipc.ts";
 import { DATA_DIR, PATCHER_EXE, readSettings } from "./paths.ts";
-import { isNewer, parseVersion, readZip, replaceDist, replaceFile } from "./updateFiles.ts";
+import { isNewer, parseVersion, readZip, replaceDist, replaceFile, verifyChecksums } from "./updateFiles.ts";
 
 const RELEASES = "https://api.github.com/repos/Dave-Swagten/MedalMod/releases/latest";
 const CHECK_EVERY = 6 * 60 * 60 * 1000;
@@ -66,7 +66,8 @@ async function install(release: Release) {
     };
     const download = async (name: string) => Buffer.from(await (await get(asset(name), "application/octet-stream")).arrayBuffer());
 
-    const [zip, exe] = await Promise.all([download("medalmod-dist.zip"), download("MedalModPatcher.exe")]);
+    const [zip, exe, sums] = await Promise.all([download("medalmod-dist.zip"), download("MedalModPatcher.exe"), download("SHA256SUMS")]);
+    verifyChecksums(sums.toString("utf8"), { "medalmod-dist.zip": zip, "MedalModPatcher.exe": exe });
     if (exe.length < 2 || exe.toString("latin1", 0, 2) !== "MZ") throw new Error("the downloaded MedalModPatcher.exe is not a program");
     const files = readZip(zip);
 

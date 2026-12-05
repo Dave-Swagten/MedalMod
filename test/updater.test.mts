@@ -83,3 +83,14 @@ test("an incomplete update leaves the old build alone", () => {
         rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test("verifyChecksums accepts files matching SHA256SUMS and refuses anything else", async () => {
+    const { verifyChecksums } = await import("../src/main/updateFiles.ts");
+    const { createHash } = await import("node:crypto");
+    const zipData = Buffer.from("zip"), exe = Buffer.from("MZexe");
+    const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
+    const sums = `${sha(zipData)}  medalmod-dist.zip\n${sha(exe)} *MedalModPatcher.exe\n`;
+    verifyChecksums(sums, { "medalmod-dist.zip": zipData, "MedalModPatcher.exe": exe });
+    assert.throws(() => verifyChecksums(sums, { "medalmod-dist.zip": Buffer.from("zap") }), /failed its checksum/);
+    assert.throws(() => verifyChecksums(sums, { "other.zip": zipData }), /SHA256SUMS has no other\.zip/);
+});

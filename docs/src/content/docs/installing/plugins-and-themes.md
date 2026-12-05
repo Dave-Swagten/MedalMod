@@ -31,6 +31,7 @@ MedalMod comes with these, under **Settings > MedalMod**:
 - **ClipFolderImport** adds clips that other recorders save into a folder to your library.
 - **ArrowSeek**: in the clip player, <kbd>←</kbd> and <kbd>→</kbd> skip back and forward (5 seconds by default, you can change it), and <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and next clip.
 - **OfflinePlayback**: clips saved on your PC already play without internet. Clips that only live on Medal's servers can't, and normally just keep loading; with this on, the player tells you so.
+- **BulkDownload** (on by default): **Library > More > Bulk download** downloads your clips from Medal's cloud in one go. Pick the years (or just this year) and the games, then a folder. Clips that fail are tried again a few times, and running it again only downloads what's missing.
 - **Themes** on the **Themes** page: OLED, Catppuccin (Latte, Frappé, Macchiato, Mocha), Nord, Dracula, Gruvbox, Tokyo Night, Rosé Pine and Rosé Pine Dawn. Click one to use it, or **Medal** for Medal's own colours. Each theme has its own accent colours to pick from.
 
 The **Overview** page also has:

@@ -1,10 +1,28 @@
 // The parts of the updater that touch files, without Electron, so they can be tested on their own.
+import { createHash } from "crypto";
 import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "fs";
 import { basename, join } from "path";
 import { inflateRawSync } from "zlib";
 
 /** The files of a MedalMod build, as in medalmod-dist.zip and %APPDATA%\MedalMod\dist */
 export const DIST_FILES = ["main.js", "preload.js", "renderer.js"] as const;
+
+/**
+ * Checks downloaded release files against the release's SHA256SUMS (sha256sum's format: "<hex>  <name>" per line).
+ * Throws when a file isn't listed or doesn't match, so a broken or tampered download is never installed.
+ */
+export function verifyChecksums(sums: string, files: Record<string, Buffer>) {
+    const listed = new Map<string, string>();
+    for (const line of sums.split(/\r?\n/)) {
+        const m = line.match(/^([0-9a-f]{64}) [ *](.+)$/i);
+        if (m) listed.set(m[2].trim(), m[1].toLowerCase());
+    }
+    for (const [name, data] of Object.entries(files)) {
+        const want = listed.get(name);
+        if (!want) throw new Error(`SHA256SUMS has no ${name}`);
+        if (createHash("sha256").update(data).digest("hex") !== want) throw new Error(`${name} failed its checksum`);
+    }
+}
 
 /** "v1.2.3" or "1.2.3" as [1, 2, 3]; null for anything else, like a development build's "v1.2.3-4-gabc-dirty" */
 export function parseVersion(v: string): [number, number, number] | null {
