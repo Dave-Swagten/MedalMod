@@ -26,6 +26,8 @@ export interface Plugin {
      * Subscribed on start and removed on stop. See `MedalEvent` for the names.
      */
     events?: Partial<Record<MedalEvent, (payload: any) => void>>;
+    /** Only offered on these systems (Node's process.platform names); elsewhere it doesn't exist at all */
+    platforms?: ("win32" | "linux" | "darwin")[];
     /** Loaded from %APPDATA%\MedalMod\plugins rather than built in */
     userPlugin?: boolean;
     [key: string]: any;
@@ -135,3 +137,14 @@ export function runUserPlugin(file: string, body: (define: (p: Plugin) => void) 
     plugin.userPlugin = true;
     return plugin;
 }
+
+/** The system MedalMod runs on, in the main process and in Medal's window alike */
+export function currentPlatform(): string {
+    if (typeof process !== "undefined" && process.platform) return process.platform;
+    const p = typeof navigator !== "undefined" ? navigator.platform : "";
+    return /^Win/.test(p) ? "win32" : /^Mac/.test(p) ? "darwin" : /Linux/.test(p) ? "linux" : p;
+}
+
+/** Whether a plugin is offered on this system */
+export const availableHere = (plugin: Plugin, platform = currentPlatform()) =>
+    !plugin.platforms || (plugin.platforms as string[]).includes(platform);

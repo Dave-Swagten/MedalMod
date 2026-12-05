@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer, webFrame } from "electron";
 
 import type { Settings } from "./shared/definePlugin.ts";
-import { type Folder, IPC, type ReleaseNotes, type UpdateState } from "./shared/ipc.ts";
+import { type Folder, IPC, type ReleaseNotes, type ReleaseProject, type UpdateState } from "./shared/ipc.ts";
 
 const on = (channel: string, cb: (...args: any[]) => void) => { ipcRenderer.on(channel, (_, ...args) => cb(...args)); };
 
@@ -19,13 +19,13 @@ const MedalModNative = {
     getPatchFailures: (): Promise<Record<string, string[]>> => ipcRenderer.invoke(IPC.GET_PATCH_FAILURES),
     callNative: (plugin: string, fn: string, args: unknown[]): Promise<any> => ipcRenderer.invoke(IPC.CALL_NATIVE, plugin, fn, args),
     relaunch: () => ipcRenderer.invoke(IPC.RELAUNCH),
-    getInfo: (): Promise<{ medalVersion: string; platform: string; }> => ipcRenderer.invoke(IPC.GET_INFO),
+    getInfo: (): Promise<{ medalVersion: string; platform: string; medaltvLinuxVersion: string | null; }> => ipcRenderer.invoke(IPC.GET_INFO),
     getUpdateState: (): Promise<UpdateState> => ipcRenderer.invoke(IPC.GET_UPDATE_STATE),
     /** Checks now; with download set, also downloads a new version even when automatic updates are off */
     checkForUpdates: (download?: boolean) => ipcRenderer.invoke(IPC.CHECK_UPDATES, download),
     onUpdateStateChange: (cb: (state: UpdateState) => void) => on(IPC.UPDATE_STATE_CHANGED, cb),
-    /** MedalMod's recent releases, newest first */
-    getReleases: (): Promise<ReleaseNotes[]> => ipcRenderer.invoke(IPC.GET_RELEASES),
+    /** MedalMod's (or medaltv-linux's) recent releases, newest first */
+    getReleases: (project?: ReleaseProject): Promise<ReleaseNotes[]> => ipcRenderer.invoke(IPC.GET_RELEASES, project),
     onOpenOverview: (cb: () => void) => on(IPC.OPEN_OVERVIEW, cb),
 };
 export type MedalModNative = typeof MedalModNative;

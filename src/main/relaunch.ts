@@ -2,7 +2,7 @@
 // --update, which is how Medal, MedalMod and medaltv-linux get updated. Electron's app.relaunch() starts the Medal
 // binary directly and would skip that, so there we run the installer's update first, then start Medal.
 import { app } from "electron";
-import { existsSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { dirname, join } from "path";
 
 /** medaltv-linux's installer, next to Medal's folder: <data>/app/medal and <data>/installer/install.sh */
@@ -10,6 +10,17 @@ function medaltvInstaller() {
     if (process.platform !== "linux") return null;
     const installer = join(dirname(dirname(process.execPath)), "installer", "install.sh");
     return existsSync(installer) ? installer : null;
+}
+
+/** The medaltv-linux version that installed Medal (v1.2.3, or git's v1.2.3-4-gabc for a clone), or null */
+export function medaltvLinuxVersion() {
+    const installer = medaltvInstaller();
+    if (!installer) return null;
+    try {
+        return readFileSync(join(dirname(installer), "VERSION"), "utf8").trim() || null;
+    } catch {
+        return null;
+    }
 }
 
 export function relaunch() {

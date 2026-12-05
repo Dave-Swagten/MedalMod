@@ -212,7 +212,7 @@ export function OverviewPage() {
                 failed={failed}
             />
             <Settings update={update} />
-            <Changelog />
+            <Changelog medaltvLinux={info ? info.medaltvLinuxVersion ?? null : undefined} />
             <Footer />
         </UI.Page>
     );

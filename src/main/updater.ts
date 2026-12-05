@@ -4,7 +4,7 @@
 import { BrowserWindow, net, Notification } from "electron";
 import { join, resolve } from "path";
 
-import { IPC, type ReleaseNotes, type UpdateState } from "../shared/ipc.ts";
+import { IPC, type ReleaseNotes, type ReleaseProject, type UpdateState } from "../shared/ipc.ts";
 import { DATA_DIR, PATCHER_EXE, readSettings } from "./paths.ts";
 import { isNewer, parseVersion, readZip, replaceDist, replaceFile, verifyChecksums } from "./updateFiles.ts";
 
@@ -112,15 +112,21 @@ export async function checkForUpdates(download = autoUpdate()) {
 
 export const getUpdateState = () => state;
 
-const RELEASE_LIST = "https://api.github.com/repos/Dave-Swagten/MedalMod/releases?per_page=15";
-let releases: { at: number; list: ReleaseNotes[]; } | undefined;
+const RELEASE_LISTS: Record<ReleaseProject, string> = {
+    "medalmod": "https://api.github.com/repos/Dave-Swagten/MedalMod/releases?per_page=15",
+    "medaltv-linux": "https://api.github.com/repos/Dave-Swagten/Medaltv-Linux/releases?per_page=15",
+};
+const releaseCache: Partial<Record<ReleaseProject, { at: number; list: ReleaseNotes[]; }>> = {};
 
-/** MedalMod's recent releases for the changelog, on every platform; fetched at most once an hour */
-export async function getReleases(): Promise<ReleaseNotes[]> {
+/** A project's recent releases for the changelog; fetched at most once an hour */
+export async function getReleases(project: ReleaseProject = "medalmod"): Promise<ReleaseNotes[]> {
+    const url = RELEASE_LISTS[project];
+    if (!url) throw new Error(`No releases for ${project}`);
+    const releases = releaseCache[project];
     if (releases && Date.now() - releases.at < 60 * 60 * 1000) return releases.list;
     try {
-        const list = await (await get(RELEASE_LIST, "application/vnd.github+json")).json() as any[];
-        releases = {
+        const list = await (await get(url, "application/vnd.github+json")).json() as any[];
+        releaseCache[project] = {
             at: Date.now(),
             list: list.filter(r => !r.draft && !r.prerelease).map(r => ({
                 version: String(r.tag_name).replace(/^v/, ""),
@@ -130,7 +136,7 @@ export async function getReleases(): Promise<ReleaseNotes[]> {
                 url: r.html_url,
             })),
         };
-        return releases.list;
+        return releaseCache[project]!.list;
     } catch (e) {
         // offline: show what we had, or let the page say it couldn't load
         if (releases) return releases.list;

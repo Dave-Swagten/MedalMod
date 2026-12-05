@@ -1,11 +1,20 @@
-// "What's new" on the Overview page: MedalMod's release notes from GitHub.
+// "What's new" on the Overview page: MedalMod's release notes from GitHub, and on Linux also medaltv-linux's (which
+// installs Medal there), one at a time behind a switch.
 // The notes are Markdown; this turns the few bits releases use into elements (never into HTML strings).
 import { GITHUB_URL } from "../../shared/constants.ts";
-import type { ReleaseNotes } from "../../shared/ipc.ts";
+import type { ReleaseNotes, ReleaseProject } from "../../shared/ipc.ts";
 import { Card, Group, openExternal, UI } from "./ui.tsx";
 
 /** How many releases the list shows */
 const SHOWN = 8;
+
+const PROJECTS: Record<ReleaseProject, { name: string; url: string; }> = {
+    "medalmod": { name: "MedalMod", url: GITHUB_URL },
+    "medaltv-linux": { name: "Medaltv-Linux", url: "https://github.com/Dave-Swagten/Medaltv-Linux" },
+};
+
+/** Whether a release is the installed version (v1.2.3 or 1.2.3) */
+const isInstalled = (release: ReleaseNotes, installed: string | null) => !!installed && release.version === installed.replace(/^v/, "");
 
 function Link({ href, children }: { href: string; children?: any; }) {
     return (
@@ -94,11 +103,11 @@ function Notes({ release }: { release: ReleaseNotes; }) {
     );
 }
 
-function Title({ release }: { release: ReleaseNotes; }) {
+function Title({ release, installed }: { release: ReleaseNotes; installed: string | null; }) {
     return (
         <>
             <span className="font-semibold text-foreground-0">{release.name}</span>
-            {release.version === MEDALMOD_VERSION && <UI.Badge variant="brand">Installed</UI.Badge>}
+            {isInstalled(release, installed) && <UI.Badge variant="brand">Installed</UI.Badge>}
             <span className="ml-auto text-xs text-foreground-500">{dateOf(release)}</span>
         </>
     );
@@ -117,35 +126,62 @@ function Fold({ open, onToggle, head, children }: { open: boolean; onToggle(): v
     );
 }
 
-export function Changelog() {
+/**
+ * medaltvLinux: the installed medaltv-linux version (undefined while that's not known yet); with it, a switch shows
+ * its releases too, first, since on Linux it's what installs and updates Medal
+ */
+export function Changelog({ medaltvLinux }: { medaltvLinux?: string | null; }) {
     const { useEffect, useState } = MedalMod.React;
-    const [releases, setReleases] = useState(null as ReleaseNotes[] | null);
-    const [failed, setFailed] = useState(false);
+    type Lists = Partial<Record<ReleaseProject, ReleaseNotes[]>>;
+    type Failed = Partial<Record<ReleaseProject, boolean>>;
+    const [picked, setProject]: [ReleaseProject | null, (p: ReleaseProject) => void] = useState(null);
+    const project: ReleaseProject = picked ?? (medaltvLinux ? "medaltv-linux" : "medalmod");
+    const [releases, setReleases] = useState({} as Lists);
+    const [failed, setFailed] = useState({} as Failed);
     const [history, setHistory] = useState(false);
     const [opened, setOpened] = useState("");
 
     useEffect(() => {
-        MedalModNative.getReleases().then(setReleases, () => setFailed(true));
-    }, []);
+        if (medaltvLinux === undefined || releases[project]) return;
+        setFailed((f: Failed) => ({ ...f, [project]: false }));
+        MedalModNative.getReleases(project).then(
+            (list: ReleaseNotes[]) => setReleases((r: Lists) => ({ ...r, [project]: list })),
+            () => setFailed((f: Failed) => ({ ...f, [project]: true })),
+        );
+    }, [project, medaltvLinux]);
 
-    const [latest, ...older] = releases?.slice(0, SHOWN) ?? [];
+    const pick = (p: ReleaseProject) => {
+        setProject(p);
+        setHistory(false);
+        setOpened("");
+    };
+    const installed = project === "medalmod" ? MEDALMOD_VERSION : medaltvLinux ?? null;
+    const list: ReleaseNotes[] | undefined = releases[project];
+    const [latest, ...older] = list?.slice(0, SHOWN) ?? [];
 
     return (
         <Group
             id="medalmod-whats-new"
             title="What's new"
-            description={<>Release notes from <Link href={`${GITHUB_URL}/releases`}>GitHub</Link>.</>}
+            description={<>Release notes from <Link href={`${PROJECTS[project].url}/releases`}>GitHub</Link>.</>}
+            action={medaltvLinux && (
+                <UI.Tabs variant="pill" value={project} onValueChange={pick}>
+                    <UI.TabsList>
+                        {(["medaltv-linux", "medalmod"] as ReleaseProject[]).map(p => <UI.TabsTrigger key={p} value={p}>{PROJECTS[p].name}</UI.TabsTrigger>)}
+                    </UI.TabsList>
+                </UI.Tabs>
+            )}
         >
-            {failed
+            {failed[project]
                 ? <Card className="w-full text-sm text-foreground-300">Couldn't load the release notes. Check your connection and open this page again.</Card>
-                : !releases
+                : !list
                     ? <Card className="w-full text-sm text-foreground-500">Loading…</Card>
                     : !latest
                         ? <Card className="w-full text-sm text-foreground-500">No releases yet.</Card>
                         : (
                             <Card className="w-full gap-0 divide-y divide-stroke-0/16" style={{ padding: 0 }}>
                                 <div className="flex flex-col gap-3 p-4">
-                                    <div className="flex items-center gap-3"><Title release={latest} /></div>
+                                    <div className="flex items-center gap-3"><Title release={latest} installed={installed} /></div>
                                     <Notes release={latest} />
                                 </div>
                                 {older.length > 0 && (
@@ -156,7 +192,7 @@ export function Changelog() {
                                     >
                                         <div className="flex flex-col divide-y divide-stroke-0/16 rounded-lg border border-stroke-0/16">
                                             {older.map((r: ReleaseNotes) => (
-                                                <Fold key={r.version} open={opened === r.version} onToggle={() => setOpened(opened === r.version ? "" : r.version)} head={<Title release={r} />}>
+                                                <Fold key={r.version} open={opened === r.version} onToggle={() => setOpened(opened === r.version ? "" : r.version)} head={<Title release={r} installed={installed} />}>
                                                     <Notes release={r} />
                                                 </Fold>
                                             ))}

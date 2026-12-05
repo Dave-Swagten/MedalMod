@@ -32,12 +32,13 @@ MedalMod comes with these, under **Settings > MedalMod**:
 - **ArrowSeek**: in the clip player, <kbd>←</kbd> and <kbd>→</kbd> skip back and forward (5 seconds by default, you can change it), and <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and next clip.
 - **OfflinePlayback**: clips saved on your PC already play without internet. Clips that only live on Medal's servers can't, and normally just keep loading; with this on, the player tells you so.
 - **BulkDownload** (on by default): **Library > More > Bulk download** downloads your clips from Medal's cloud in one go. Pick the years (or just this year) and the games, then a folder. Clips that fail are tried again a few times, and running it again only downloads what's missing.
+- **LinuxPresence** (Linux only, on by default): your Discord status says "with Medal on Linux", and Medal's **Download Medal** button becomes **Get Medal on Linux**, linking to Medaltv-Linux; clicking the game or Medal icon goes there too. Discord only shows the buttons to others, not to you.
 - **Themes** on the **Themes** page: OLED, Catppuccin (Latte, Frappé, Macchiato, Mocha), Nord, Dracula, Gruvbox, Tokyo Night, Rosé Pine and Rosé Pine Dawn. Click one to use it, or **Medal** for Medal's own colours. Each theme has its own accent colours to pick from.
 
 The **Overview** page also has:
 
 - **Start Medal on**: the page Medal opens on when it starts, like Library, Favorites or Games. *Medal's default* leaves it to Medal.
-- **What's new**: the release notes of recent MedalMod versions.
+- **What's new**: the release notes of recent MedalMod versions. On Linux it opens on Medaltv-Linux's, with a switch to MedalMod's.
 
 ## Themes
 

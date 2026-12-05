@@ -6,8 +6,11 @@ import clipFolderImport from "./clipFolderImport/index.ts";
 import noTelemetry from "./noTelemetry/index.ts";
 import offlinePlayback from "./offlinePlayback/index.ts";
 import bulkDownload from "./bulkDownload/index.tsx";
+import linuxPresence from "./linuxPresence/index.ts";
 import themes from "./themes/index.ts";
 
-import type { Plugin } from "../shared/definePlugin.ts";
+import { availableHere, type Plugin } from "../shared/definePlugin.ts";
 
-export default [core, settings, themes, adBlock, noTelemetry, arrowSeek, offlinePlayback, clipFolderImport, bulkDownload] as Plugin[];
+// plugins made for another system (e.g. Linux-only ones on Windows) aren't loaded or listed at all
+export default ([core, settings, themes, adBlock, noTelemetry, arrowSeek, offlinePlayback, clipFolderImport, bulkDownload, linuxPresence] as Plugin[])
+    .filter(p => availableHere(p));

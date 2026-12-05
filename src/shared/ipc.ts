@@ -34,7 +34,10 @@ export type UpdateState =
     | { status: "ready"; version: string; }
     | { status: "error"; error: string; };
 
-/** A MedalMod release on GitHub, for the changelog */
+/** Whose releases the changelog shows: MedalMod's, or on Linux also medaltv-linux's, which installs Medal there */
+export type ReleaseProject = "medalmod" | "medaltv-linux";
+
+/** A MedalMod or medaltv-linux release on GitHub, for the changelog */
 export interface ReleaseNotes { version: string; name: string; date: string; body: string; url: string; }
 
 export type Folder = "plugins" | "themes" | "data";

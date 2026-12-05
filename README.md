@@ -120,10 +120,11 @@ More in the docs: [Installing MedalMod](https://dave-swagten.github.io/MedalMod/
 | **ArrowSeek** | In the clip player, Left and Right skip back and forward in the clip, and Up and Down go to the previous and next clip. |
 | **OfflinePlayback** | Clips saved on your PC already play offline. Clips that only live on Medal's servers can't, and with this on the player says so instead of loading forever. |
 | **BulkDownload** | Downloads lots of clips from your Medal cloud at once, picked by year and game, under **Library › More › Bulk download**. Clips that fail are tried again, and running it again only gets what's missing. On by default. |
+| **LinuxPresence** | Linux only. Your Discord status says you're using Medal on Linux, and Medal's "Download Medal" button becomes "Get Medal on Linux", linking to Medaltv-Linux, as do the game and Medal icons. On by default. |
 
 Plugins you add yourself show up below these, under **Your plugins**.
 
-The **Overview** page lets you pick the page Medal starts on (Library, Favorites, Games and so on) and shows what's new in recent MedalMod versions.
+The **Overview** page lets you pick the page Medal starts on (Library, Favorites, Games and so on) and shows what's new in recent MedalMod versions (on Linux, Medaltv-Linux's too).
 
 ## 🎨 Themes
 
