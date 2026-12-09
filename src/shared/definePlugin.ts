@@ -30,6 +30,11 @@ export interface Plugin {
     platforms?: ("win32" | "linux" | "darwin")[];
     /** Loaded from %APPDATA%\MedalMod\plugins rather than built in */
     userPlugin?: boolean;
+    /**
+     * User plugins: whether Medal's main process runs this version of the file. False for a file added or changed
+     * since Medal started: its window code runs, but its patches and native code wait for a restart.
+     */
+    inMain?: boolean;
     [key: string]: any;
 }
 
@@ -117,6 +122,9 @@ export function optionsProxy(plugin: Plugin, settings: () => Settings, save?: ()
 
 /** Patches and native code are set up when Medal starts, so turning those plugins on or off needs a restart */
 export const needsRestart = (plugin: Plugin) => !!(plugin.patches?.length || plugin.native);
+
+/** A user plugin added or changed since Medal started whose patches or native code only load with a restart */
+export const waitingForRestart = (plugin: Plugin) => plugin.inMain === false && needsRestart(plugin);
 
 /**
  * Runs a drop-in plugin file, which calls `definePlugin({...})` once.

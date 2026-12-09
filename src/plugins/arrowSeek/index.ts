@@ -10,6 +10,7 @@ const PLAYERS = '[data-testid="preview-modal"], [data-testid="clip-theater-dialo
 const FORWARDED = Symbol("ArrowSeek");
 
 let listener: ((e: KeyboardEvent) => void) | undefined;
+let onChoose: ((e: Event) => void) | undefined;
 
 /** The open player (the top one), if any */
 function openPlayer(): Element | undefined {
@@ -17,9 +18,17 @@ function openPlayer(): Element | undefined {
     return players[players.length - 1];
 }
 
-/** Typing in a field (the clip's title, a search box) keeps the arrows for the text cursor */
-const typing = (target: EventTarget | null) =>
+const isField = (target: EventTarget | null): target is HTMLElement =>
     target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
+/**
+ * Text fields the user picked: clicked into, tabbed to or typed in. When a clip opens, Medal puts the cursor in its
+ * title box by itself; until the user picks that box, the arrows still seek.
+ */
+let chosen = new WeakSet<Element>();
+
+/** Typing in a field (the clip's title, a search box) keeps the arrows for the text cursor */
+const typing = (target: EventTarget | null) => isField(target) && (!target.closest(PLAYERS) || chosen.has(target));
 
 export default definePlugin({
     name: "ArrowSeek",
@@ -65,10 +74,26 @@ export default definePlugin({
                 (e.target ?? window).dispatchEvent(forwarded);
             }
         };
+        onChoose = (e: Event) => {
+            if (e.type === "pointerdown") {
+                const field = e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]");
+                if (field) chosen.add(field);
+            } else if ((e as KeyboardEvent).key === "Tab" || ((e as KeyboardEvent).key.length === 1 && isField(e.target))) {
+                setTimeout(() => { if (isField(document.activeElement)) chosen.add(document.activeElement); });
+            }
+        };
+        window.addEventListener("pointerdown", onChoose, true);
+        window.addEventListener("keydown", onChoose, true);
         window.addEventListener("keydown", listener, true);
         window.addEventListener("keyup", listener, true);
     },
     stop() {
+        if (onChoose) {
+            window.removeEventListener("pointerdown", onChoose, true);
+            window.removeEventListener("keydown", onChoose, true);
+            onChoose = undefined;
+        }
+        chosen = new WeakSet();
         if (!listener) return;
         window.removeEventListener("keydown", listener, true);
         window.removeEventListener("keyup", listener, true);

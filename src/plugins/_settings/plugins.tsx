@@ -1,20 +1,40 @@
 import { DOCS_URL, SITE_DOCS_URL } from "../../shared/constants.ts";
-import { needsRestart, type Plugin } from "../../shared/definePlugin.ts";
+import { needsRestart, type Plugin, waitingForRestart } from "../../shared/definePlugin.ts";
+import { hasUpdate, type InstalledInfo, type StorePlugin } from "../../shared/store.ts";
+import { BrowseTab, updateCount, useStore } from "./browse.tsx";
 import { Card, grid, Group, openExternal, OptionControl, PageHeader, RestartNotice, SettingRow, UI, useRerender } from "./ui.tsx";
 
 type Filter = "all" | "on" | "off";
+type View = "installed" | "browse";
 
-function PluginCard({ plugin, failed, onToggle, onSettings }: { plugin: Plugin; failed: number; onToggle(): void; onSettings(): void; }) {
+function PluginCard({ plugin, failed, fromStore, storeEntry, onToggle, onSettings, onShowInStore }: {
+    plugin: Plugin;
+    failed: number;
+    /** Installed from the plugin store */
+    fromStore?: InstalledInfo;
+    storeEntry?: StorePlugin;
+    onToggle(): void;
+    onSettings(): void;
+    onShowInStore(): void;
+}) {
     const on = MedalMod.isEnabled(plugin);
     const hasOptions = Object.keys(plugin.options ?? {}).length > 0;
+    const update = !!storeEntry && hasUpdate(storeEntry, fromStore);
     return (
         <Card id={`medalmod-plugin-${plugin.name}`}>
             <div className="flex items-start justify-between gap-3">
                 {/* a plugin that is off is faded, its switch is not */}
                 <div className="flex min-w-0 flex-col gap-1.5" style={on ? undefined : { opacity: 0.6 }}>
                     <span className="truncate text-base font-semibold text-foreground-0">{plugin.name}</span>
-                    {(plugin.native || !!failed) && (
+                    {(plugin.native || !!failed || fromStore || waitingForRestart(plugin)) && (
                         <div className="flex flex-wrap gap-1">
+                            {waitingForRestart(plugin) && <UI.Badge variant="brand">Restart Medal to finish loading</UI.Badge>}
+                            {fromStore && <UI.Badge variant="secondary">From the store</UI.Badge>}
+                            {update && (
+                                <button type="button" className="cursor-pointer" onClick={onShowInStore} title="Open it in Browse">
+                                    <UI.Badge variant="brand">Update available</UI.Badge>
+                                </button>
+                            )}
                             {plugin.native && <UI.Badge variant="warning">Runs code on your PC</UI.Badge>}
                             {!!failed && <UI.Badge variant="danger">{failed} change{failed > 1 ? "s" : ""} didn't apply</UI.Badge>}
                         </div>
@@ -78,8 +98,20 @@ export function PluginsPage() {
     const [filter, setFilter] = useState("all" as Filter);
     // a plugin with native code waiting for the user to confirm the warning
     const [confirming, setConfirming] = useState(null as Plugin | null);
+    const [view, setView] = useState("installed" as View);
+    const [platform, setPlatform] = useState("");
+    const store = useStore();
+    const updates = updateCount(store);
 
-    useEffect(() => { MedalModNative.getPatchFailures().then(setFailures); }, []);
+    useEffect(() => {
+        MedalModNative.getPatchFailures().then(setFailures);
+        MedalModNative.getInfo().then(i => setPlatform(i.platform));
+        // plugins added, changed or removed in the plugins folder show up right away
+        return MedalMod.onPluginsChanged(() => {
+            rerender();
+            store.refresh();
+        });
+    }, []);
 
     const setEnabled = (p: Plugin, enabled: boolean) => {
         // keeps the plugin's option values
@@ -109,7 +141,16 @@ export function PluginsPage() {
     const cards = (list: Plugin[]) => (
         <div {...grid(2)}>
             {list.map(p => (
-                <PluginCard key={p.name} plugin={p} failed={failures[p.name]?.length ?? 0} onToggle={() => toggle(p)} onSettings={() => setSettingsOf(p)} />
+                <PluginCard
+                    key={p.name}
+                    plugin={p}
+                    failed={failures[p.name]?.length ?? 0}
+                    fromStore={p.userPlugin ? store.installed[p.name] : undefined}
+                    storeEntry={store.index?.plugins.find(s => s.name === p.name)}
+                    onToggle={() => toggle(p)}
+                    onSettings={() => setSettingsOf(p)}
+                    onShowInStore={() => setView("browse")}
+                />
             ))}
         </div>
     );
@@ -119,44 +160,63 @@ export function PluginsPage() {
         <UI.Page>
             <PageHeader icon="shapes-filled" title="Plugins" description="Turn plugins on or off. Plugins that change Medal's code apply after a restart." />
             {restartPending && <RestartNotice text="Restart Medal to apply your plugin changes." />}
-            <div className="flex w-full items-center gap-3">
-                <div className="min-w-0 flex-1">
-                    <UI.SearchInput input={query} placeholder={`Search ${all.length} plugins`} onChange={(e: any) => setQuery(e.target.value)} onSubmit={() => { }} />
+            <UI.Tabs variant="underline" value={view} onValueChange={(v: View) => setView(v)} className="w-full">
+                <UI.TabsList>
+                    <UI.TabsTrigger value="installed">Installed</UI.TabsTrigger>
+                    <UI.TabsTrigger value="browse">
+                        <span className="inline-flex items-center gap-1.5">
+                            Browse
+                            {updates > 0 && <UI.Badge variant="brand">{updates}</UI.Badge>}
+                        </span>
+                    </UI.TabsTrigger>
+                </UI.TabsList>
+            </UI.Tabs>
+            {view === "browse" && platform && <BrowseTab store={store} platform={platform} onChanged={(restart: boolean) => { if (restart) setRestartPending(true); }} />}
+            {view === "installed" && <>
+                <div className="flex w-full items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                        <UI.SearchInput input={query} placeholder={`Search ${all.length} plugin${all.length === 1 ? "" : "s"}`} onChange={(e: any) => setQuery(e.target.value)} onSubmit={() => { }} />
+                    </div>
+                    <UI.Tabs variant="pill" value={filter} onValueChange={(v: Filter) => setFilter(v)}>
+                        <UI.TabsList>
+                            <UI.TabsTrigger value="all">All</UI.TabsTrigger>
+                            <UI.TabsTrigger value="on">On</UI.TabsTrigger>
+                            <UI.TabsTrigger value="off">Off</UI.TabsTrigger>
+                        </UI.TabsList>
+                    </UI.Tabs>
                 </div>
-                <UI.Tabs variant="pill" value={filter} onValueChange={(v: Filter) => setFilter(v)}>
-                    <UI.TabsList>
-                        <UI.TabsTrigger value="all">All</UI.TabsTrigger>
-                        <UI.TabsTrigger value="on">On</UI.TabsTrigger>
-                        <UI.TabsTrigger value="off">Off</UI.TabsTrigger>
-                    </UI.TabsList>
-                </UI.Tabs>
-            </div>
-            <Group title="Built-in plugins" count={builtIn.length} description="Come with MedalMod and update with it.">
-                {builtIn.length ? cards(builtIn) : noMatch}
-            </Group>
-            <Group
-                title="Your plugins"
-                count={yours.length}
-                description="Plugins you added to the plugins folder. They load when Medal starts."
-                action={<UI.Btn variant="secondary" size="md" onClick={() => MedalModNative.openFolder("plugins")}><UI.Icon shape="library-filled" size={16} />Plugins folder</UI.Btn>}
-            >
-                {yours.length
-                    ? cards(yours)
-                    : filtered && yoursTotal
-                        ? noMatch
-                        : (
-                            <Card className="w-full border-dashed">
-                                <UI.EmptyState
-                                    compact
-                                    icon={<UI.Icon shape="shapes" />}
-                                    header="No plugins of your own yet"
-                                    subtext="Put a plugin's .js file in the plugins folder and restart Medal."
-                                    className="py-4"
-                                    button={<UI.Btn variant="secondary" size="sm" onClick={() => openExternal(`${SITE_DOCS_URL}plugins/`)}>How to write a plugin</UI.Btn>}
-                                />
-                            </Card>
-                        )}
-            </Group>
+                <Group title="Built-in plugins" count={builtIn.length} description="Come with MedalMod and update with it.">
+                    {builtIn.length ? cards(builtIn) : noMatch}
+                </Group>
+                <Group
+                    title="Your plugins"
+                    count={yours.length}
+                    description="Plugins from the store, and ones you put in the plugins folder. New files show up here right away."
+                    action={
+                        <div className="flex items-center gap-2">
+                            <UI.Btn variant="secondary" size="md" onClick={() => MedalModNative.openFolder("plugins")}><UI.Icon shape="library-filled" size={16} />Plugins folder</UI.Btn>
+                            <UI.Btn variant="brand" size="md" onClick={() => setView("browse")}><UI.Icon shape="search" size={16} />Browse plugins</UI.Btn>
+                        </div>
+                    }
+                >
+                    {yours.length
+                        ? cards(yours)
+                        : filtered && yoursTotal
+                            ? noMatch
+                            : (
+                                <Card className="w-full border-dashed">
+                                    <UI.EmptyState
+                                        compact
+                                        icon={<UI.Icon shape="shapes" />}
+                                        header="No plugins of your own yet"
+                                        subtext="Find plugins under Browse, or put a plugin's .js file in the plugins folder."
+                                        className="py-4"
+                                        button={<UI.Btn variant="secondary" size="sm" onClick={() => openExternal(`${SITE_DOCS_URL}plugins/`)}>How to write a plugin</UI.Btn>}
+                                    />
+                                </Card>
+                            )}
+                </Group>
+            </>}
             {settingsOf && (
                 <SettingsDialog plugin={settingsOf} onClose={() => setSettingsOf(null)} onSaved={restart => { if (restart) setRestartPending(true); rerender(); }} />
             )}

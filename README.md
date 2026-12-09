@@ -122,7 +122,7 @@ More in the docs: [Installing MedalMod](https://dave-swagten.github.io/MedalMod/
 | **BulkDownload** | Downloads lots of clips from your Medal cloud at once, picked by year and game, under **Library › More › Bulk download**. Clips that fail are tried again, and running it again only gets what's missing. On by default. |
 | **LinuxPresence** | Linux only. Your Discord status says you're using Medal on Linux, and Medal's "Download Medal" button becomes "Get Medal on Linux", linking to Medaltv-Linux, as do the game and Medal icons. On by default. |
 
-Plugins you add yourself show up below these, under **Your plugins**.
+More plugins are a click away in the **Browse** tab: the [plugin store](https://github.com/Dave-Swagten/MedalMod-Plugins), where anyone can [publish a plugin](https://github.com/Dave-Swagten/MedalMod-Plugins/blob/main/CONTRIBUTING.md). Every plugin there is reviewed and tried in Medal before it's listed. Plugins you install, or add yourself, show up below the built-in ones, under **Your plugins**.
 
 The **Overview** page lets you pick the page Medal starts on (Library, Favorites, Games and so on) and shows what's new in recent MedalMod versions (on Linux, Medaltv-Linux's too).
 
@@ -142,7 +142,7 @@ Medal's colours are CSS variables like `--color-brand-primary-400`; see [Writing
 
 ## 🛠️ Writing a plugin
 
-**Drop-in:** put a `.js` file in the `plugins` folder and restart Medal. **Built-in:** add a folder in `src/plugins/` and list it in `src/plugins/index.ts`.
+**Drop-in:** put a `.js` file in the `plugins` folder; it shows up on the Plugins page right away (plugins with patches or native code need a restart). **Built-in:** add a folder in `src/plugins/` and list it in `src/plugins/index.ts`.
 
 ```js
 definePlugin({
@@ -175,6 +175,8 @@ The [plugin docs](https://dave-swagten.github.io/MedalMod/plugins/) go through i
 | [Native Code](https://dave-swagten.github.io/MedalMod/plugins/native/) | Code in Medal's main process, with full access to the PC |
 | [Writing Themes](https://dave-swagten.github.io/MedalMod/plugins/themes/) | Themes and QuickCSS |
 | [Example: AdBlock](https://dave-swagten.github.io/MedalMod/plugins/example-adblock/) | A whole plugin, from finding the code to the patch |
+
+**Share it:** publish your plugin in the [plugin store](https://github.com/Dave-Swagten/MedalMod-Plugins) with a pull request, and everyone can install it from the **Browse** tab. [CONTRIBUTING.md](https://github.com/Dave-Swagten/MedalMod-Plugins/blob/main/CONTRIBUTING.md) explains how.
 
 To debug, start `current\Medal.exe --remote-debugging-port=9222` and attach Chrome DevTools via `chrome://inspect`
 (add `--inspect=9229` for the main process). See [Finding Code](https://dave-swagten.github.io/MedalMod/medal-code/find-code/).

@@ -11,12 +11,24 @@ MedalMod loads plugins and themes from two folders. You can open both straight f
 Plugins run with full access to Medal and your Medal account. Only install plugins from people you trust, and read the code if you can. Themes are plain CSS and can't run code.
 :::
 
-## Plugins
+## From the plugin store
+
+The easiest way to get more plugins:
+
+1. In Medal, go to **Settings > MedalMod > Plugins** and open the **Browse** tab.
+2. Click **Install** on a plugin. It's switched on and starts right away. Plugins that run code on your PC or change Medal's code ask you to **Restart Medal** first.
+3. When a plugin you installed has a new version, the **Browse** tab shows a count and the plugin an **Update** button.
+
+Store plugins come from [MedalMod-Plugins](https://github.com/Dave-Swagten/MedalMod-Plugins). Each one is checked and tried in Medal by a maintainer before it's listed, and MedalMod refuses a download whose checksum doesn't match the store's. **Remove** deletes it again. Store plugins show up under **Your plugins** with a *From the store* tag.
+
+Made a plugin others would like? [Publish it in the store](https://github.com/Dave-Swagten/MedalMod-Plugins/blob/main/CONTRIBUTING.md).
+
+## Plugins from a file
 
 1. In Medal, go to **Settings > MedalMod > Plugins**.
 2. Click **Plugins folder** and put the plugin's `.js` file there.
-3. Restart Medal. The plugin shows up under **Your plugins**, below the built-in ones.
-4. Turn it on with its switch. If the plugin changes Medal's code, a **Restart Medal** button appears; click it.
+3. It shows up under **Your plugins**, below the built-in ones, right away. Editing or deleting the file updates the list too.
+4. Turn it on with its switch. If the plugin changes Medal's code or runs code on your PC, it's tagged **Restart Medal to finish loading** and a **Restart Medal** button appears; click it.
 
 Plugins tagged **Runs code on your PC** run [native code](/MedalMod/plugins/native/): code outside Medal's window with full access to your PC. Turning one on asks you to confirm first.
 

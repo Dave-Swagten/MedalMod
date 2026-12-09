@@ -19,6 +19,11 @@ export const IPC = {
     UPDATE_STATE_CHANGED: "MedalMod:updateStateChanged",
     OPEN_OVERVIEW: "MedalMod:openOverview",
     GET_RELEASES: "MedalMod:getReleases",
+    STORE_INDEX: "MedalMod:storeIndex",
+    STORE_INSTALLED: "MedalMod:storeInstalled",
+    STORE_INSTALL: "MedalMod:storeInstall",
+    STORE_UNINSTALL: "MedalMod:storeUninstall",
+    USER_PLUGINS_CHANGED: "MedalMod:userPluginsChanged",
 } as const;
 
 /** Where MedalMod's own updater is (Windows only; on Linux, medaltv-linux updates MedalMod) */

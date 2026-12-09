@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webFrame } from "electron";
 
 import type { Settings } from "./shared/definePlugin.ts";
 import { type Folder, IPC, type ReleaseNotes, type ReleaseProject, type UpdateState } from "./shared/ipc.ts";
+import type { InstalledInfo, StoreIndex } from "./shared/store.ts";
 
 const on = (channel: string, cb: (...args: any[]) => void) => { ipcRenderer.on(channel, (_, ...args) => cb(...args)); };
 
@@ -27,10 +28,19 @@ const MedalModNative = {
     /** MedalMod's (or medaltv-linux's) recent releases, newest first */
     getReleases: (project?: ReleaseProject): Promise<ReleaseNotes[]> => ipcRenderer.invoke(IPC.GET_RELEASES, project),
     onOpenOverview: (cb: () => void) => on(IPC.OPEN_OVERVIEW, cb),
+    /** The plugin store's list; fresh skips the five-minute cache */
+    getStoreIndex: (fresh?: boolean): Promise<StoreIndex> => ipcRenderer.invoke(IPC.STORE_INDEX, fresh),
+    /** Plugins installed from the store, by name */
+    getStoreInstalled: (): Promise<Record<string, InstalledInfo>> => ipcRenderer.invoke(IPC.STORE_INSTALLED),
+    /** Downloads (or updates) a store plugin; resolves with the version installed. Loads after a restart. */
+    installStorePlugin: (name: string): Promise<string> => ipcRenderer.invoke(IPC.STORE_INSTALL, name),
+    uninstallStorePlugin: (name: string): Promise<void> => ipcRenderer.invoke(IPC.STORE_UNINSTALL, name),
 };
 export type MedalModNative = typeof MedalModNative;
 
 contextBridge.exposeInMainWorld("MedalModNative", MedalModNative);
 webFrame.executeJavaScript(ipcRenderer.sendSync(IPC.GET_RENDERER_JS));
+// the plugins folder changed: the main process sends script that hands the window the new list
+on(IPC.USER_PLUGINS_CHANGED, (script: string) => { webFrame.executeJavaScript(script); });
 
 require(process.env.MEDALMOD_ORIG_PRELOAD!);

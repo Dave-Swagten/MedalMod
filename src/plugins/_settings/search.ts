@@ -7,7 +7,7 @@ interface Page { path: string; label: string; keywords: string[]; }
 interface Row { page: Page; anchorId: string; label: string; description?: string; keywords?: string[]; }
 
 const OVERVIEW: Page = { path: "/settings/medalmod", label: "Overview", keywords: ["MedalMod", "version", "restart"] };
-const PLUGINS: Page = { path: "/settings/medalmod-plugins", label: "Plugins", keywords: ["MedalMod", "plugin", "mods"] };
+const PLUGINS: Page = { path: "/settings/medalmod-plugins", label: "Plugins", keywords: ["MedalMod", "plugin", "mods", "plugin store", "browse plugins", "install plugins"] };
 const THEMES: Page = { path: "/settings/medalmod-themes", label: "Themes", keywords: ["MedalMod", "theme", "colours", "colors"] };
 const QUICK_CSS: Page = { path: "/settings/medalmod-css", label: "QuickCSS", keywords: ["MedalMod", "CSS", "custom CSS", "style"] };
 
