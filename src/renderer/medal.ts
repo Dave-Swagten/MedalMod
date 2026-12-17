@@ -9,6 +9,14 @@ export function loadChunk(name: string) {
     return chunks.get(name)!;
 }
 
+/** The first of these chunks that loads: Medal merges and renames chunks between updates */
+export async function loadChunkOf(...names: string[]): Promise<Record<string, unknown>> {
+    for (const name of names) {
+        try { return await loadChunk(name); } catch {}
+    }
+    throw new Error(`[MedalMod] None of Medal's chunks ${names.join(", ")} loaded; Medal probably changed them`);
+}
+
 export function findExport(mod: Record<string, unknown>, ...snippets: string[]): any {
     const found = Object.values(mod).find(v => typeof v === "function" && snippets.every(s => String(v).includes(s)));
     if (!found) throw new Error(`[MedalMod] No export matching ${JSON.stringify(snippets)}; Medal probably changed this component`);

@@ -1,5 +1,5 @@
 import { clips as clipApi, type Clip } from "../../renderer/api.ts";
-import { findExport, getSettingsUI, loadChunk, type SettingsUI } from "../../renderer/medal.ts";
+import { findExport, getSettingsUI, loadChunk, loadChunkOf, type SettingsUI } from "../../renderer/medal.ts";
 import definePlugin from "../../shared/definePlugin.ts";
 import { applyFilter, folderName, gameCounts, HttpError, isMedalUrl, runQueue, yearCounts, type Filter } from "./logic.ts";
 
@@ -54,14 +54,18 @@ const changed = () => listeners.forEach(l => l());
 
 /** Medal's own download helpers, the ones its library toolbar uses */
 async function medalDownload() {
-    const [intl, uploads] = await Promise.all([loadChunk("intl"), loadChunk("useUploadProgress")]);
-    const canDownload = Object.values(intl).find(v =>
-        typeof v === "function" && /^function \w+\(e\)\{const t=\w+\.getLdFlag\(\w+,!1\)===!0;return \w+\(e\)&&!\(t&&\w+\(e\)\)\}$/.test(String(v))) as ((clip: Clip) => boolean) | undefined;
+    // (the download dialog moved from useUploadProgress into video-preview-hover in Medal 2650)
+    const [intl, uploads] = await Promise.all([loadChunk("intl"), loadChunkOf("video-preview-hover", "useUploadProgress")]);
+    const toItems = findExport(intl, "fileName:", "local_content_id", "metadata.remoteContent") as (clips: Clip[]) => any[];
+    // the check toItems skips clips with (Medal 2651: a plain function, by its name); before, one with a flag
+    const check = String(toItems).match(/if\(!([\w$]+)\(\w+\)\)continue/)?.[1];
+    const canDownload = Object.values(intl).find(v => typeof v === "function" && (v.name === check
+        || /^function \w+\(e\)\{const t=\w+\.getLdFlag\(\w+,!1\)===!0;return \w+\(e\)&&!\(t&&\w+\(e\)\)\}$/.test(String(v)))) as ((clip: Clip) => boolean) | undefined;
     return {
         /** Medal's own check of which clips the toolbar offers to download */
         canDownload: canDownload ?? (() => true),
         /** Clips to download items: game, date, user and title as the file name, the clip's links */
-        toItems: findExport(intl, "fileName:", "local_content_id", "metadata.remoteContent") as (clips: Clip[]) => any[],
+        toItems,
         /** Asks for a folder, gets fresh links and starts the download */
         download: findExport(intl, "choose-download-folder", "enqueueDownload") as (items: any[], o: { watermark: boolean; from: string; }) => Promise<boolean>,
         /** Medal's download dialog: watermark or not, Premium, ads */

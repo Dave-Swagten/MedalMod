@@ -1,12 +1,13 @@
 import definePlugin from "../../shared/definePlugin.ts";
 
-// Medal's clip player uses Left and Right to go to the previous and next clip, and does nothing with Up and Down.
-// This listens before Medal does (it starts first, on the window, in the capture phase): Left and Right seek in the
-// clip, and Up and Down are handed to Medal as Left and Right, so they switch clips.
+// Medal's clip player seeks 5 seconds with Left and Right, goes to the previous and next clip with Shift+Left and
+// Shift+Right, and changes the volume with Up and Down. This listens before Medal does (it starts first, on the
+// window, in the capture phase): Left and Right seek by the chosen step, and Up and Down are handed to Medal as
+// Shift+Left and Shift+Right, so they switch clips.
 
 /** Where Medal plays a clip: the library's preview and the feed's theater */
 const PLAYERS = '[data-testid="preview-modal"], [data-testid="clip-theater-dialog"]';
-/** Marks the Left and Right we send on for Up and Down, so we let them through */
+/** Marks the Shift+Left and Shift+Right we send on for Up and Down, so we let them through */
 const FORWARDED = Symbol("ArrowSeek");
 
 let listener: ((e: KeyboardEvent) => void) | undefined;
@@ -44,7 +45,7 @@ export default definePlugin({
         switchClips: {
             type: "boolean",
             label: "Up and Down switch clips",
-            description: "Up goes to the previous clip and Down to the next, as Left and Right did",
+            description: "Up goes to the previous clip and Down to the next, as Shift+Left and Shift+Right do (instead of the volume)",
             default: true,
         },
     },
@@ -69,7 +70,7 @@ export default definePlugin({
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 const code = e.code === "ArrowUp" ? "ArrowLeft" : "ArrowRight";
-                const forwarded = new KeyboardEvent(e.type, { key: code, code, keyCode: code === "ArrowLeft" ? 37 : 39, bubbles: true, cancelable: true, composed: true });
+                const forwarded = new KeyboardEvent(e.type, { key: code, code, keyCode: code === "ArrowLeft" ? 37 : 39, shiftKey: true, bubbles: true, cancelable: true, composed: true });
                 (forwarded as any)[FORWARDED] = true;
                 (e.target ?? window).dispatchEvent(forwarded);
             }
