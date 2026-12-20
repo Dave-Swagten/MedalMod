@@ -16,11 +16,14 @@ function version() {
     }
 }
 
+const watch = process.argv.includes("--watch");
+
+// release builds are minified without sourcemaps; watch builds keep them for DevTools
 const shared = {
     bundle: true,
     define: { MEDALMOD_VERSION: JSON.stringify(version()) },
-    sourcemap: "inline",
-    minify: !process.argv.includes("--watch"),
+    sourcemap: watch && "inline",
+    minify: !watch,
     logLevel: "info",
     jsx: "transform",
     jsxFactory: "MedalMod.React.createElement",
@@ -35,7 +38,7 @@ const configs = [
     { ...shared, platform: "browser", format: "iife", target: "chrome130", external: nodeModules, entryPoints: ["src/renderer/index.ts"], outfile: "dist/renderer.js" },
 ];
 
-if (process.argv.includes("--watch")) {
+if (watch) {
     for (const c of configs) await (await esbuild.context(c)).watch();
 } else {
     await Promise.all(configs.map(c => esbuild.build(c)));
