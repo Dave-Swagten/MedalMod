@@ -20,6 +20,7 @@ const shared = {
     bundle: true,
     define: { MEDALMOD_VERSION: JSON.stringify(version()) },
     sourcemap: "inline",
+    minify: !process.argv.includes("--watch"),
     logLevel: "info",
     jsx: "transform",
     jsxFactory: "MedalMod.React.createElement",
