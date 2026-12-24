@@ -89,7 +89,14 @@ export default definePlugin({
         applyStartPage().catch(e => console.error("[MedalMod] Couldn't open the start page", e));
     },
     async route(path: string) {
-        setUI(await getSettingsUI());
+        try {
+            if (!MedalMod.React) throw new Error("[MedalMod] Medal's React was not found");
+            setUI(await getSettingsUI());
+        } catch (e) {
+            // Settings opens here, so a Medal update that breaks our pages must not look like Settings itself is broken
+            console.error("[MedalMod] Couldn't load MedalMod's settings pages", e);
+            return { Component: () => "MedalMod doesn't work with this version of Medal yet. The rest of Medal's settings still do." };
+        }
         return { Component: PAGES.find(p => p[0] === path)![2] };
     },
     searchEntries() {

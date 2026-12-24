@@ -1,5 +1,5 @@
 import { clips as clipApi, type Clip } from "../../renderer/api.ts";
-import { findExport, getSettingsUI, loadChunk, loadChunkOf, type SettingsUI } from "../../renderer/medal.ts";
+import { codeOf, findExport, getSettingsUI, loadChunk, loadChunkOf, type SettingsUI } from "../../renderer/medal.ts";
 import definePlugin from "../../shared/definePlugin.ts";
 import { applyFilter, folderName, gameCounts, HttpError, isMedalUrl, runQueue, yearCounts, type Filter } from "./logic.ts";
 
@@ -54,13 +54,13 @@ const changed = () => listeners.forEach(l => l());
 
 /** Medal's own download helpers, the ones its library toolbar uses */
 async function medalDownload() {
-    // (the download dialog moved from useUploadProgress into video-preview-hover in Medal 2650)
-    const [intl, uploads] = await Promise.all([loadChunk("intl"), loadChunkOf("video-preview-hover", "useUploadProgress")]);
+    // (the download dialog moved from useUploadProgress to video-preview-hover in Medal 2650, PremiumUpsellTooltip in 2652)
+    const [intl, uploads] = await Promise.all([loadChunk("intl"), loadChunkOf("PremiumUpsellTooltip", "video-preview-hover", "useUploadProgress")]);
     const toItems = findExport(intl, "fileName:", "local_content_id", "metadata.remoteContent") as (clips: Clip[]) => any[];
     // the check toItems skips clips with (Medal 2651: a plain function, by its name); before, one with a flag
-    const check = String(toItems).match(/if\(!([\w$]+)\(\w+\)\)continue/)?.[1];
+    const check = codeOf(toItems).match(/if\(!([\w$]+)\(\w+\)\)continue/)?.[1];
     const canDownload = Object.values(intl).find(v => typeof v === "function" && (v.name === check
-        || /^function \w+\(e\)\{const t=\w+\.getLdFlag\(\w+,!1\)===!0;return \w+\(e\)&&!\(t&&\w+\(e\)\)\}$/.test(String(v)))) as ((clip: Clip) => boolean) | undefined;
+        || /^function \w+\(e\)\{const t=\w+\.getLdFlag\(\w+,!1\)===!0;return \w+\(e\)&&!\(t&&\w+\(e\)\)\}$/.test(codeOf(v)))) as ((clip: Clip) => boolean) | undefined;
     return {
         /** Medal's own check of which clips the toolbar offers to download */
         canDownload: canDownload ?? (() => true),
@@ -335,6 +335,8 @@ export default definePlugin({
     },
 
     SidebarItem({ Item, item }: { Item: any; item: any; }) {
+        // never break Medal's library
+        if (!MedalMod.React) return null;
         const self = MedalMod.plugins.BulkDownload as any;
         const [, rerender] = MedalMod.React.useReducer((x: number) => x + 1, 0);
         MedalMod.React.useEffect(() => { listeners.add(rerender); return () => { listeners.delete(rerender); }; }, []);

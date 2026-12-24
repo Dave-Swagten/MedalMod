@@ -5,12 +5,12 @@ export default definePlugin({
     description: "Gives MedalMod access to Medal's React",
     required: true,
     patches: [{
-        // the sourcemap comment is the one stable, unique string in this chunk
-        find: "renderer-react.production.js.map",
-        // the chunk exports a lazy CommonJS getter; calling it returns React
-        replacement: { match: /export\{(\i) as (\i)\};/, replace: "$self.setReact($1);$&" },
+        // React's own code, whichever file Medal bundles it in (its own chunk until Medal 2651, renderer.min.js since)
+        find: ".__COMPILER_RUNTIME={",
+        // React fills in its exports object right here; hand us that object
+        replacement: { match: /(\i)\.__COMPILER_RUNTIME=\{/, replace: "$self.setReact($1),$&" },
     }],
-    setReact(getReact: () => any) {
-        MedalMod.React = getReact();
+    setReact(react: any) {
+        MedalMod.React = react;
     },
 });
