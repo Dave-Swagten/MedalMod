@@ -1,0 +1,117 @@
+# Checks every day whether MedalMod still fits Medal's newest release: downloads it from Medal's update feed, as
+# Medal's own updater does, and runs scripts/check-medal.mjs on it. When something no longer fits, it opens an issue
+# naming the Medal version and what broke; when it fits again (a fix, or a newer Medal), it closes that issue.
+# On a pull request that changes the plugins it runs the same check, without issues.
+# Run it by hand (Actions › Medal update check › Run workflow) to check again now.
+name: Medal update check
+
+on:
+  schedule:
+    - cron: "37 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/**
+      - scripts/**
+      - package-lock.json
+      - .github/workflows/medal-update.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medal-update-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.medal.outputs.version }}
+      ok: ${{ steps.check.outputs.ok }}
+      broken: ${{ steps.check.outputs.broken }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # Medal's package is a zip compressed with Zstandard, which Python's zipfile reads from 3.14 on
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: npm ci
+
+      - name: Download and unpack Medal's newest release
+        id: medal
+        env:
+          FEED: https://cdn.medal.tv/production/electron
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o feed.json "$FEED/releases.production.json"
+          read -r version file sha < <(jq -r '[.Assets[] | select(.Type == "Full")]
+            | max_by(.Version | split("-")[0] | split(".") | map(tonumber))
+            | "\(.Version) \(.FileName) \(.SHA256 | ascii_downcase)"' feed.json)
+          echo "Medal $version ($file)"
+          curl -fsSL --retry 3 -o medal.nupkg "$FEED/$file"
+          echo "$sha  medal.nupkg" | sha256sum -c -
+          python3 -m zipfile -e medal.nupkg medal
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check MedalMod against it
+        id: check
+        run: |
+          status=0
+          node scripts/check-medal.mjs "$RUNNER_TEMP/medal/lib/app/resources/app.asar" > "$RUNNER_TEMP/broken.md" || status=$?
+          cat "$RUNNER_TEMP/broken.md"
+          [ "$status" -le 1 ] || exit "$status" # the check itself didn't work
+          {
+            echo "ok=$([ "$status" = 0 ] && echo true || echo false)"
+            echo "broken<<END_OF_LIST"
+            cat "$RUNNER_TEMP/broken.md"
+            echo "END_OF_LIST"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Fail the pull request when something is broken
+        if: github.event_name == 'pull_request' && steps.check.outputs.ok == 'false'
+        run: exit 1
+
+  # apart from the check, so only this can write to issues
+  report:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      LABEL: medal-update
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - name: Open or update the issue
+        if: needs.check.outputs.ok == 'false'
+        env:
+          BROKEN: ${{ needs.check.outputs.broken }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create "$LABEL" --color D93F0B --description "A Medal release that breaks MedalMod" 2>/dev/null || true
+          {
+            echo "Medal **$VERSION** changed code that MedalMod uses. What no longer fits:"
+            echo
+            echo "$BROKEN"
+            echo
+            echo "Found by [this run]($RUN). To check on your PC: \`npm run check:medal -- <Medal's app.asar>\`."
+          } > issue.md
+          title="Medal $VERSION breaks MedalMod"
+          existing=$(gh issue list --label "$LABEL" --state open --json number,title | jq -r --arg t "$title" '[.[] | select(.title == $t)][0].number // empty')
+          # still broken the next day: the same issue, with today's list
+          if [ -n "$existing" ]; then gh issue edit "$existing" --body-file issue.md
+          else gh issue create --title "$title" --label "$LABEL" --body-file issue.md
+          fi
+
+      - name: Close fixed issues
+        if: needs.check.outputs.ok == 'true'
+        run: |
+          for n in $(gh issue list --label "$LABEL" --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "MedalMod fits Medal $VERSION again (commit $GITHUB_SHA)."
+          done

@@ -20,11 +20,6 @@ export default definePlugin({
             replacement: { match: /\i\("ads-enabled",!0\)/, replace: "!1" },
         },
         {
-            // useAdsEnabled() hook
-            find: 'launchDarklyFlags?.["ads-enabled"]',
-            replacement: { match: /\i\.launchDarklyFlags\?\.\["ads-enabled"\]\?\?!0/, replace: "!1" },
-        },
-        {
             // ad next to the clip after uploading
             find: '["ads-enabled"]!==!1',
             replacement: { match: /\i\?\.\["ads-enabled"\]!==!1/, replace: "!1" },

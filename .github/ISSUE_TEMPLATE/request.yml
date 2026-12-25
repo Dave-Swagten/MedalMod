@@ -1,0 +1,16 @@
+name: Idea
+description: Suggest something for MedalMod, its themes or its built-in plugins
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do?
+      description: Describe it as you'd use it in Medal
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What's annoying or missing now

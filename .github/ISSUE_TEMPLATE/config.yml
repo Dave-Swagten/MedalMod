@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A plugin from the store
+    url: https://github.com/Dave-Swagten/MedalMod-Plugins/issues/new/choose
+    about: Bugs in plugins you installed from the Browse tab, and ideas for new ones
+  - name: Installing or recording on Linux
+    url: https://github.com/Dave-Swagten/medaltv-linux/issues/new/choose
+    about: Medal doesn't install or start on Linux, or clips and hotkeys don't work
+  - name: Discord
+    url: https://discord.gg/mXCenfP9kk
+    about: Questions and help
