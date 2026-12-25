@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { medalErrors, problems, redactor, reportText, shorten, stamp, usefulLines } from "../src/main/logText.ts";
+import { problemsIn } from "../src/shared/logProblems.ts";
 
 const windows = redactor({ home: "C:\\Users\\Dave", user: "Dave", host: "DAVE-PC" });
 const linux = redactor({ home: "/home/dave", user: "dave", host: "dave-tower" });
@@ -50,6 +51,7 @@ test("a run's lines: repeats counted, noise left out", () => {
         "    at start (~/x.js:1:2)",
     ]);
     assert.deepEqual(problems([lines, lines]), ["[MedalMod] Patch by AdBlock had no effect: /x/  (4 times)", "[MedalMod] Failed to start Foo Error: boom  (2 times)"]);
+    assert.deepEqual(problems([["a failed"], ["b failed  (9 times)", "a failed"]]), ["a failed  (2 times)", "b failed  (9 times)  [last run only]"]);
     const long = shorten(Array.from({ length: 5000 }, (_, i) => `line ${i}`));
     assert.ok(long.length < 500 && long[0] === "line 0" && long.at(-1) === "line 4999");
 });
@@ -73,6 +75,8 @@ test("the file has every part, redacted, and works with nothing saved", () => {
     const text = reportText({ system: [["System", "Windows 11"]], medalMod: ["Plugins on     AdBlock"], runs: [RUN, "10:00:00 [MedalMod] before"], errors: [] }, linux);
     for (const part of ["System         Windows 11", "PROBLEMS FOUND", "Plugins on     AdBlock", "THIS RUN", "LAST RUN", "[MedalMod] before"]) assert.ok(text.includes(part), part);
     assert.ok(!text.includes("dave"));
+    assert.deepEqual(problemsIn(text), ["[MedalMod] Patch by AdBlock had no effect: /x/  (2 times)", "[MedalMod] Failed to start Foo Error: boom"]);
+    assert.deepEqual(problemsIn(reportText({ system: [], medalMod: [], runs: ["10:00:00 [MedalMod] fine"], errors: [] }, linux)), []);
     assert.ok(reportText({ system: [], medalMod: [], runs: [], errors: [] }, linux).includes("Nothing saved."));
     assert.equal(stamp(new Date(2026, 0, 2, 3, 4)), "20260102-0304");
 });

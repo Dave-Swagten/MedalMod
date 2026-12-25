@@ -88,15 +88,18 @@ export function usefulLines(text: string, redact: (text: string) => string) {
 export const shorten = (lines: string[]) => lines.length <= RUN_START + RUN_END ? lines
     : [...lines.slice(0, RUN_START), `... ${lines.length - RUN_START - RUN_END} lines left out ...`, ...lines.slice(-RUN_END)];
 
-/** The lines of these runs that say something went wrong, most frequent first */
+/** The lines of these runs (this one first) that say something went wrong: this run's first, then the most frequent */
 export function problems(runs: string[][]) {
-    const count = new Map<string, number>();
-    for (const full of runs.flat()) {
+    const count = new Map<string, number>(), now = new Set<string>();
+    for (const [i, full] of runs.flatMap((run, i) => run.map(line => [i, line] as const))) {
         const n = Number(TIMES.exec(full)?.[1] ?? 1), line = full.replace(TIMES, "").replace(TIME, "");
         if (/^\s/.test(line) || !PROBLEM.test(line)) continue;
         count.set(line, (count.get(line) ?? 0) + n);
+        if (i === 0) now.add(line);
     }
-    return [...count].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([line, n]) => times(line, n));
+    // (one from the run before may be solved already)
+    return [...count].sort((a, b) => Number(now.has(b[0])) - Number(now.has(a[0])) || b[1] - a[1]).slice(0, 15)
+        .map(([line, n]) => times(line, n) + (now.has(line) ? "" : "  [last run only]"));
 }
 
 /** One error in Medal's log files, "[12-25 13:06:52.200] [Main] [ERROR] ...", up to the next one or the next time Medal started */
