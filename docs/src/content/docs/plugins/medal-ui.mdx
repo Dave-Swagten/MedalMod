@@ -46,6 +46,7 @@ Don't bundle your own React. Components from two different copies of React can't
 | `Badge` | `variant`, `children` | A small label. Variants include `brand`, `secondary`, `success`, `warning`, `danger`, `info`, `outline` |
 | `SearchInput` | `input`, `onChange`, `placeholder` | Medal's search box; `input` is the text, `onChange` gets the input event |
 | `Tabs`, `TabsList`, `TabsTrigger` | `value`, `onValueChange`, `variant` | Tabs; `variant: "pill"` gives a row of pill buttons. Each `TabsTrigger` has a `value` |
+| `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem` | `items` (`[{ value, label }]`), `value`, `onValueChange` on `Select`; `value` on `SelectItem` | A dropdown. `SelectTrigger` holds `SelectValue`; `SelectContent` holds groups of items |
 | `EmptyState` | `icon`, `header`, `subtext`, `button`, `compact` | The icon and text Medal shows for empty lists |
 | `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogFooter` | `open`, `onOpenChange` on `Dialog` | A modal dialog |
 | `ConfirmDialog` | `headerLabel`, `subHeaderLabel`, `confirmLabel`, `cancelLabel`, `onConfirm`, `onClose` | Medal's "Are you sure?" dialog |

@@ -32,7 +32,7 @@ Made a plugin others would like? [Publish it in the store](https://github.com/Da
 
 Plugins tagged **Runs code on your PC** run [native code](/MedalMod/plugins/native/): code outside Medal's window with full access to your PC. Turning one on asks you to confirm first.
 
-A plugin file that has a syntax error or crashes is skipped, and the rest of Medal and MedalMod keep working. Check the DevTools console (see [Finding Code](/MedalMod/medal-code/find-code/)) to see why it failed.
+A plugin file that has a syntax error or crashes is skipped, and the rest of Medal and MedalMod keep working. To see why, click **Share logs** on the **Overview** page: the file it makes lists the problems MedalMod found.
 
 ## Built in
 

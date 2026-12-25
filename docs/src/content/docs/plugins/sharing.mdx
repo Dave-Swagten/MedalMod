@@ -1,0 +1,69 @@
+---
+title: Sharing a Plugin
+description: Test your plugin, publish it in the plugin store and keep it up to date.
+sidebar:
+    order: 10
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+The best way to share a plugin is the [plugin store](https://github.com/Dave-Swagten/MedalMod-Plugins). People install it from the **Browse** tab in Medal's settings, and get your updates there too.
+
+You can also just send someone the `.js` file to put in their plugins folder. They won't get updates that way.
+
+## Before you share it
+
+Try the plugin in Medal, and check that:
+
+- it does what its description says, and nothing else;
+- turning it **off** puts Medal back exactly as it was, with no buttons, styles or listeners left behind;
+- its settings work, and survive a restart;
+- the [DevTools console](/MedalMod/medal-code/find-code/#opening-devtools) shows no errors from it;
+- all its [patches](/MedalMod/plugins/patches/#when-a-patch-stops-matching) apply.
+
+## Publishing it in the store
+
+You need git, [Node.js](https://nodejs.org) 22 or newer and a GitHub account.
+
+<Steps>
+
+1. Fork [MedalMod-Plugins](https://github.com/Dave-Swagten/MedalMod-Plugins), clone your fork, and make a folder for your plugin:
+
+    ```sh
+    npm run new -- MyPlugin
+    ```
+
+2. Fill in the files in `plugins/MyPlugin/`:
+
+    | File | Contents |
+    |---|---|
+    | `plugin.js` | Your plugin, the same as a drop-in one |
+    | `plugin.json` | Its version, authors and tags |
+    | `README.md` | What it does and how to use it |
+
+    If it changes how Medal looks, add a screenshot too.
+
+3. Run the store's own check:
+
+    ```sh
+    npm run check
+    ```
+
+4. Open a pull request and fill in the template. A bot checks the plugin within a minute and comments what it found. Then a maintainer reads the code and tries it in Medal.
+
+</Steps>
+
+Once it's merged, your plugin shows up in the **Browse** tab within a few minutes.
+
+[CONTRIBUTING.md](https://github.com/Dave-Swagten/MedalMod-Plugins/blob/main/CONTRIBUTING.md) has every field of `plugin.json` and the full rules. The ones to know before you start:
+
+- The code has to be readable: not minified, bundled or obfuscated.
+- No unlocking Medal Premium, and nothing that acts on other people's accounts.
+- No collecting data the plugin doesn't need.
+- [Native code](/MedalMod/plugins/native/) only when there's no other way.
+
+## Updating it
+
+Change the files, raise `version` in `plugin.json` and say what's new in `changes`, then open another pull request. MedalMod only offers an update when the version is higher, and shows `changes` next to the **Update** button.
+
+After a Medal update, check that your patches still apply. If one doesn't, people see it on the plugin's card.
