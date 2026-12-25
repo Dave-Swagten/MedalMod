@@ -4,3 +4,5 @@ release/
 patcher/bin/
 patcher/obj/
 .remote-debugging
+.wrangler/
+.dev.vars

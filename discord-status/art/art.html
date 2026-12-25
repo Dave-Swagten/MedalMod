@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The bot's profile banner and the stats card, twice their size on Discord. Drawn by the "Active installs badge"
+     workflow: art.html?view=card&stats=<stats.json> (view=banner: 1360x480, view=card: 2400x1000).
+     Font: a subset of Inter Display (SIL Open Font License, https://rsms.me/inter). -->
+<style>
+    @font-face { font-family: Art; font-weight: 600; src: url(inter-600.woff2) }
+    @font-face { font-family: Art; font-weight: 800; src: url(inter-800.woff2) }
+    * { box-sizing: border-box; margin: 0 }
+    body { background: #0e0f0a; color: #f4f6ec; font: 600 16px Art; overflow: hidden }
+    .art { display: none; zoom: 2; position: relative; overflow: hidden; background: radial-gradient(60% 130% at 88% 0%, #2f3d10 0%, #14160f 55%, #0e0f0a 100%) }
+    .art::before { content: ""; position: absolute; inset: 0; background: radial-gradient(#b8e63c22 1px, transparent 1.4px) 0 0 / 22px 22px; mask: linear-gradient(200deg, #000, transparent 60%) }
+    .art > * { position: relative }
+    .number { color: #b8e63c; font-weight: 800 }
+
+    /* the left is behind the bot's picture */
+    #banner { width: 680px; height: 240px; padding: 50px 0 0 246px; gap: 26px }
+    #banner.on { display: flex }
+    #banner .number { font-size: 84px; line-height: 80px; letter-spacing: -3px }
+    #banner .name { font-size: 29px; color: #dfe4cf; white-space: nowrap }
+
+    #card { width: 1200px; height: 500px; padding: 40px 48px }
+    #card.on { display: block }
+    #card h1 { font-size: 30px; font-weight: 600; color: #c3c9b2; margin-bottom: 26px }
+    #card .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 28px }
+    #card .project { background: #1b1e14cc; border: 2px solid #353c22; border-radius: 26px; padding: 30px 34px }
+    #card .name { display: flex; align-items: center; gap: 16px; font-size: 34px }
+    #card img { width: 54px; height: 54px }
+    #card .number { font-size: 128px; letter-spacing: -5px; line-height: 136px; margin: 4px 0 0 -4px }
+    #card .label { font-size: 32px; color: #e6ead8 }
+    #card .more { font-size: 26px; color: #a9b094; margin-top: 10px }
+</style>
+<div id="banner" class="art">
+    <div><div class="number" data-show="medalmod.installs"></div><div class="name">MedalMod</div></div>
+    <div><div class="number" data-show="linux.installs"></div><div class="name">Medaltv-Linux</div></div>
+</div>
+<div id="card" class="art">
+    <h1>MedalMod &amp; Medaltv-Linux in numbers</h1>
+    <div class="projects">
+        <div class="project">
+            <div class="name"><img src="../../assets/logo.svg" alt="">MedalMod</div>
+            <div class="number" data-show="medalmod.installs"></div>
+            <div class="label">active installs</div>
+            <div class="more"><span data-show="medalmod.downloads"></span> downloads · <span data-show="medalmod.version"></span></div>
+        </div>
+        <div class="project">
+            <div class="name"><img src="medaltv-linux.svg" alt="">Medaltv-Linux</div>
+            <div class="number" data-show="linux.installs"></div>
+            <div class="label">active installs</div>
+            <div class="more"><span data-show="linux.downloads"></span> downloads · <span data-show="linux.version"></span></div>
+        </div>
+    </div>
+</div>
+<script>
+    const asked = new URLSearchParams(location.search), stats = JSON.parse(asked.get("stats"));
+    document.getElementById(asked.get("view")).classList.add("on");
+    for (const e of document.querySelectorAll("[data-show]")) {
+        const [project, key] = e.dataset.show.split(".");
+        e.textContent = stats[project][key];
+    }
+    // longer numbers still fit next to each other
+    const banner = document.getElementById("banner");
+    document.fonts.ready.then(() => {
+        for (let size = 84; banner.scrollWidth > banner.clientWidth && size > 40; size -= 2)
+            for (const n of banner.querySelectorAll(".number")) n.style.fontSize = size + "px";
+    });
+</script>
