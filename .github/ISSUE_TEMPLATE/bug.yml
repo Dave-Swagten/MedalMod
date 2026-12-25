@@ -1,0 +1,39 @@
+name: Bug
+description: Something in MedalMod doesn't work right
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, and what happened instead. Screenshots help
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows
+        - Linux (Medaltv-Linux)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: MedalMod and Medal versions
+      description: From Settings › MedalMod › Overview. If you can't open it, write what you know
+      placeholder: MedalMod v0.12.0, Medal 2652.761.1
+    validations:
+      required: true
+  - type: checkboxes
+    id: medal-update
+    attributes:
+      label: Medal update
+      options:
+        - label: It worked before and broke after Medal updated
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Click Share logs under Settings › MedalMod › Overview (MedalMod 0.12.0 or newer) and save the file. Read it through, then drag it in here
