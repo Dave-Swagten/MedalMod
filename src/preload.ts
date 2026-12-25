@@ -20,6 +20,10 @@ const MedalModNative = {
     getPatchFailures: (): Promise<Record<string, string[]>> => ipcRenderer.invoke(IPC.GET_PATCH_FAILURES),
     callNative: (plugin: string, fn: string, args: unknown[]): Promise<any> => ipcRenderer.invoke(IPC.CALL_NATIVE, plugin, fn, args),
     relaunch: () => ipcRenderer.invoke(IPC.RELAUNCH),
+    /** Share logs: makes the file's text */
+    createLogs: (): Promise<string> => ipcRenderer.invoke(IPC.CREATE_LOGS),
+    /** Saves the text createLogs made last in Downloads and shows it there; resolves with the file's name */
+    showLogs: (): Promise<string> => ipcRenderer.invoke(IPC.SHOW_LOGS),
     getInfo: (): Promise<{ medalVersion: string; platform: string; medaltvLinuxVersion: string | null; }> => ipcRenderer.invoke(IPC.GET_INFO),
     getUpdateState: (): Promise<UpdateState> => ipcRenderer.invoke(IPC.GET_UPDATE_STATE),
     /** Checks now; with download set, also downloads a new version even when automatic updates are off */

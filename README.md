@@ -108,6 +108,10 @@ Your own files live in `%APPDATA%\MedalMod` on Windows and `~/.config/MedalMod` 
 | `themes/*.css` | Your themes, turned on under Settings › MedalMod › Themes |
 | `plugins/*.js` | Drop-in plugins (see [Writing a plugin](#-writing-a-plugin)) |
 
+Something not working? **Share logs** on the Overview page makes one file with your system, the problems it found, your
+plugins and what the last two runs said, without your personal data. Read it through, then drop it in a post in #help on
+[Discord](https://discord.gg/mXCenfP9kk). Nothing is sent by itself.
+
 More in the docs: [Installing MedalMod](https://dave-swagten.github.io/MedalMod/installing/) and [Adding Plugins & Themes](https://dave-swagten.github.io/MedalMod/installing/plugins-and-themes/).
 
 ## 🧩 Built in
