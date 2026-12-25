@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, type OpenDialogOptions, shell } from "electron";
 import { readdirSync, readFileSync, watch, writeFileSync } from "fs";
 import { basename, join } from "path";
 
@@ -48,6 +48,13 @@ watch(PLUGINS_DIR, (_, file) => {
 
 const FOLDERS: Record<Folder, string> = { plugins: PLUGINS_DIR, themes: THEMES_DIR, data: DATA_DIR };
 ipcMain.handle(IPC.OPEN_FOLDER, (_, folder: Folder) => FOLDERS[folder] && shell.openPath(FOLDERS[folder]));
+
+ipcMain.handle(IPC.PICK_FOLDER, async (e, title: string, current?: string) => {
+    const options: OpenDialogOptions = { title, defaultPath: current || undefined, properties: ["openDirectory", "createDirectory"] };
+    const window = BrowserWindow.fromWebContents(e.sender);
+    const { canceled, filePaths } = await (window ? dialog.showOpenDialog(window, options) : dialog.showOpenDialog(options));
+    return canceled ? null : filePaths[0] ?? null;
+});
 
 ipcMain.handle(IPC.GET_PATCH_FAILURES, () => patchFailures);
 ipcMain.handle(IPC.RELAUNCH, () => relaunch());

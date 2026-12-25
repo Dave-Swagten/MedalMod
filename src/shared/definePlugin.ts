@@ -57,6 +57,11 @@ interface OptionBase<T> {
 export type PluginOption =
     | ({ type: "boolean"; } & OptionBase<boolean>)
     | ({ type: "string"; placeholder?: string; } & OptionBase<string>)
+    /**
+     * A folder on the PC (its full path), picked in the system's own dialog. `placeholder` says what an empty value
+     * means. `check` runs in the window before a folder is saved: return why it can't be used, or nothing if it can.
+     */
+    | ({ type: "folder"; placeholder?: string; check?(folder: string): string | undefined | Promise<string | undefined>; } & OptionBase<string>)
     | ({ type: "number"; min?: number; max?: number; step?: number; } & OptionBase<number>)
     | ({ type: "select"; choices: { label: string; value: string | number; }[]; } & OptionBase<string | number>);
 

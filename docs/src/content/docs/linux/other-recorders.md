@@ -9,10 +9,10 @@ sidebar:
 Medal records by itself on Linux, so you don't need this to clip. If you'd rather use another recorder, MedalMod can add its clips to your Medal library.
 
 1. In Medal, go to **Settings > MedalMod > Plugins** and turn on **ClipFolderImport**.
-2. Set your recorder to save its videos in `~/Videos/MedalImport`.
+2. Set your recorder to save its videos in `~/Videos/MedalImport`. Rather keep its own folder? Click the gear on **ClipFolderImport**, then **Choose folder**.
 3. In **Settings > Linux Recording**, choose **Recording off**, so you don't record everything twice.
 
-Every video saved in that folder is added to your library.
+Every new video saved in that folder is added to your library. Videos that were already there are left alone.
 
 :::caution
 After importing a video, the plugin **deletes it from the folder**. Medal keeps its own copy in `~/Videos/Medal/Imports`. You can turn the deleting off in the plugin's settings.

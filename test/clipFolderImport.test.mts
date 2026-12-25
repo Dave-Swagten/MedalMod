@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import path from "node:path";
 
-import { parseRecorderName, patchNameParser, waitUntilWritten } from "../src/plugins/clipFolderImport/index.ts";
+import { isMedalsOwnFolder, parseRecorderName, patchNameParser, waitUntilWritten } from "../src/plugins/clipFolderImport/index.ts";
 
 test("reads the game and time from gpu-screen-recorder's names", () => {
     assert.deepEqual(parseRecorderName("Fortnite - 2026-12-03 21-45-04"),
@@ -46,4 +46,20 @@ test("waits until the file size stops changing", async () => {
 
 test("gives up when the file disappears", async () => {
     await assert.rejects(waitUntilWritten("gone.mp4", async () => { throw new Error("ENOENT"); }, 1));
+});
+
+test("Medal's own folders can't be watched, others next to them can", () => {
+    for (const [folder, clips] of [
+        ["C:\\Medal\\Imports", "C:\\Medal"],
+        ["c:\\medal\\clips\\Fortnite\\", "C:/Medal/"],
+        ["/home/a/Videos/Medal/Imports", "/home/a/Videos/Medal/"],
+        // Medal's folder can be Videos itself
+        ["/home/a/Videos/Imports", "/home/a/Videos"],
+    ]) assert.equal(isMedalsOwnFolder(folder, clips), true, folder);
+    for (const [folder, clips] of [
+        ["/home/a/Videos/MedalImport", "/home/a/Videos/Medal"],
+        ["/home/a/Videos/MedalImport", "/home/a/Videos"],
+        ["D:\\OBS\\Clips", "C:\\Medal"],
+        ["/home/a/Clips", ""],
+    ]) assert.equal(isMedalsOwnFolder(folder, clips), false, folder);
 });

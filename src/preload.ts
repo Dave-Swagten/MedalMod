@@ -17,6 +17,8 @@ const MedalModNative = {
     getTheme: (file: string): Promise<string> => ipcRenderer.invoke(IPC.GET_THEME, file),
     onThemesChange: (cb: () => void) => on(IPC.THEMES_CHANGED, cb),
     openFolder: (folder: Folder) => ipcRenderer.invoke(IPC.OPEN_FOLDER, folder),
+    /** Asks for a folder in the system's own dialog, opened at `current`; null when it's cancelled */
+    pickFolder: (title: string, current?: string): Promise<string | null> => ipcRenderer.invoke(IPC.PICK_FOLDER, title, current),
     getPatchFailures: (): Promise<Record<string, string[]>> => ipcRenderer.invoke(IPC.GET_PATCH_FAILURES),
     callNative: (plugin: string, fn: string, args: unknown[]): Promise<any> => ipcRenderer.invoke(IPC.CALL_NATIVE, plugin, fn, args),
     relaunch: () => ipcRenderer.invoke(IPC.RELAUNCH),

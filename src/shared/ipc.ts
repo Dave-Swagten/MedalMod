@@ -10,6 +10,7 @@ export const IPC = {
     GET_THEME: "MedalMod:getTheme",
     THEMES_CHANGED: "MedalMod:themesChanged",
     OPEN_FOLDER: "MedalMod:openFolder",
+    PICK_FOLDER: "MedalMod:pickFolder",
     GET_PATCH_FAILURES: "MedalMod:getPatchFailures",
     CALL_NATIVE: "MedalMod:callNative",
     RELAUNCH: "MedalMod:relaunch",

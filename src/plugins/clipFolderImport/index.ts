@@ -1,5 +1,8 @@
 import definePlugin from "../../shared/definePlugin.ts";
 
+// Medal's own bridge to its main process (exposed by Medal's preload)
+declare const MedalIPC: any;
+
 const VIDEO = /\.(mp4|mkv|mov|webm)$/i;
 
 /** Resolves once the file's size stops changing, i.e. the recorder has finished writing it */
@@ -27,6 +30,24 @@ export function parseRecorderName(name: string): { gameName: string; createdAt: 
     return { gameName: m[1].trim(), createdAt: date.getTime() };
 }
 
+/** Where Medal keeps its own files, in the folder set under PC Storage */
+const MEDAL_FOLDERS = ["Clips", "Imports", "Edits", "Reels", "Thumbnails", "Temp", "Video-Editor"];
+
+/**
+ * Whether a folder is one Medal keeps its own files in. Medal puts a copy of everything it imports in Imports, so
+ * watching that would import Medal's copies again and delete them from the library.
+ */
+export function isMedalsOwnFolder(folder: string, clipFolder: string) {
+    // Windows' paths come with either slash, and ignore case; a Linux folder that only differs in case is refused too
+    const parts = (path: string) => path.toLowerCase().split(/[\\/]+/).filter(Boolean);
+    const inside = parts(folder), root = parts(clipFolder);
+    return root.length > 0 && root.every((part, i) => part === inside[i])
+        && MEDAL_FOLDERS.some(name => name.toLowerCase() === inside[root.length]);
+}
+
+/** Watches the folder in the settings instead of the one before; set once the native code has started */
+let watchFolder: (() => void) | undefined;
+
 // Medal's import reads a game and time only from names like its own clips' (MedalTV<Game><YYYYMMDDhhmmss>), in a
 // function of main.min.js that gets the file's name without extension as `t`. This makes it ask us first;
 // Medal then looks the game up by name itself (signed in, as when it imports its own clips).
@@ -47,12 +68,21 @@ export default definePlugin({
     description: "Adds every video saved into a folder to your Medal library, e.g. clips from gpu-screen-recorder or OBS",
     options: {
         folder: {
-            type: "string",
+            type: "folder",
             label: "Folder to watch",
-            description: "Leave empty for a \"MedalImport\" folder in your Videos folder",
-            placeholder: "/home/you/Videos/MedalImport",
+            description: "Where your recorder saves its videos. New ones are added to your library; ones already in it are left alone",
+            placeholder: "MedalImport in Videos",
             default: "",
-            restartNeeded: true,
+            async check(folder) {
+                const clipFolder = await MedalIPC.getSetting("ClipFolder");
+                if (isMedalsOwnFolder(folder, String(clipFolder ?? ""))) return "Medal keeps its own clips here. Pick the folder your recorder saves to.";
+            },
+            onChange() {
+                // turned off, or waiting for a restart: it's read when the native code starts
+                const plugin = MedalMod.plugins.ClipFolderImport;
+                if (!MedalMod.isEnabled(plugin)) return;
+                plugin.native!.folderChanged!().catch((e: unknown) => console.error("[MedalMod] ClipFolderImport could not watch the new folder", e));
+            },
         },
         deleteAfterImport: {
             type: "boolean",
@@ -101,15 +131,32 @@ export default definePlugin({
             // the setting is read per file, so turning it off applies without a restart
             (globalThis as any)[PARSE_HOOK] = (name: string) => settings.detectGame ? parseRecorderName(name) : null;
 
-            const folder = settings.folder || path.join(app.getPath("videos"), "MedalImport");
-            fs.mkdirSync(folder, { recursive: true });
-            console.log(`[MedalMod] ClipFolderImport watching ${folder}`);
+            /** null when it's gone, or can't be read right now (Windows locks files) */
+            const sizeOf = (file: string) => { try { return fs.statSync(file).size; } catch { return null; } };
 
             const pending = new Set<string>();
-            fs.watch(folder, (_, name) => {
-                if (!name || !VIDEO.test(name)) return;
-                const file = path.join(folder, name);
-                if (pending.has(file) || !fs.existsSync(file)) return;
+            let watcher: import("fs").FSWatcher | undefined;
+            watchFolder = () => {
+                const folder = settings.folder || path.join(app.getPath("videos"), "MedalImport");
+                fs.mkdirSync(folder, { recursive: true });
+                // Videos that are there already stay. Windows also reports a file that's only opened, so they're told
+                // apart by size: one that still grows is being recorded right now.
+                const already = new Map(fs.readdirSync(folder).filter(f => VIDEO.test(f)).map(f => [f, sizeOf(path.join(folder, f))]));
+                const next = fs.watch(folder, (_, name) => {
+                    if (!name || !VIDEO.test(name)) return;
+                    const size = sizeOf(path.join(folder, name));
+                    if (already.has(name) && already.get(name) === size) return;
+                    already.delete(name);
+                    if (size !== null) importFile(path.join(folder, name));
+                });
+                // without a listener, a folder that goes away (a drive that's unplugged) would crash Medal
+                next.on("error", e => console.error(`[MedalMod] ClipFolderImport can't watch ${folder} any more`, e));
+                watcher?.close();
+                watcher = next;
+                console.log(`[MedalMod] ClipFolderImport watching ${folder}`);
+            };
+            const importFile = (file: string) => {
+                if (pending.has(file)) return;
                 pending.add(file);
                 waitUntilWritten(file, async f => (await fs.promises.stat(f)).size)
                     .then(() => {
@@ -128,7 +175,12 @@ export default definePlugin({
                     })
                     .catch(e => console.error(`[MedalMod] ClipFolderImport could not import ${file}`, e))
                     .finally(() => pending.delete(file));
-            });
+            };
+            watchFolder();
+        },
+        /** Called from the window when another folder is picked */
+        folderChanged() {
+            watchFolder?.();
         },
     },
 });

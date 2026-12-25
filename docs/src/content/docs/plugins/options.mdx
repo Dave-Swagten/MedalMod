@@ -52,8 +52,11 @@ Some types have extra fields:
 |---|---|---|
 | `"boolean"` | Switch | |
 | `"string"` | Text field, saved on Enter or when it loses focus | `placeholder` |
+| `"folder"` | The chosen folder, with **Choose folder** (the system's own dialog) and **Reset** | `placeholder` (what an empty value means), `check(folder)` |
 | `"number"` | Number field, saved the same way | `min`, `max`, `step` |
 | `"select"` | Dropdown | `choices: [{ label, value }]` |
+
+A `"folder"` option holds the folder's full path. Its `check(folder)` runs before a new folder is saved: return a text that says why it can't be used, or nothing if it can. It may be async. MedalMod 0.12.0 and older show a text field instead.
 
 ## Reading and changing values
 
