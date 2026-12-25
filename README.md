@@ -10,6 +10,7 @@
 <p align="center">
   <a href="https://github.com/Dave-Swagten/MedalMod/releases/latest"><img src="https://img.shields.io/github/v/release/Dave-Swagten/MedalMod?style=flat-square&labelColor=14160f&color=b8e63c&label=release" alt="Latest release"></a>
   <a href="https://github.com/Dave-Swagten/MedalMod/releases"><img src="https://img.shields.io/github/downloads/Dave-Swagten/MedalMod/total?style=flat-square&labelColor=14160f&color=b8e63c" alt="Downloads"></a>
+  <a href="https://github.com/Dave-Swagten/MedalMod/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FDave-Swagten%2FMedalMod%2Fbadges%2Factive-installs.json&style=flat-square" alt="Active installs"></a>
   <a href="https://github.com/Dave-Swagten/MedalMod/stargazers"><img src="https://img.shields.io/github/stars/Dave-Swagten/MedalMod?style=flat-square&labelColor=14160f&color=b8e63c&logo=github&logoColor=white" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-b8e63c?style=flat-square&labelColor=14160f" alt="License: GPL-3.0"></a>
   <a href="https://discord.gg/mXCenfP9kk"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&labelColor=14160f&logo=discord&logoColor=white" alt="Discord"></a>
