@@ -1,0 +1,14 @@
+{
+    "$schema": "https://unpkg.com/wrangler/config-schema.json",
+    "name": "medalmod-discord-status",
+    "main": "worker.ts",
+    "compatibility_date": "2026-12-01",
+    // only its timer starts it: it has no web address
+    "workers_dev": false,
+    "preview_urls": false,
+    // #stats, where the card is
+    "vars": { "STATS_CHANNEL": "1586105300975616121" },
+    "triggers": { "crons": ["*/5 * * * *"] },
+    "durable_objects": { "bindings": [{ "name": "BOT", "class_name": "StatusBot" }] },
+    "exports": { "StatusBot": { "type": "durable-object", "storage": "sqlite" } }
+}
