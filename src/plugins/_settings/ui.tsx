@@ -3,6 +3,7 @@
 import { getMedal, type SettingsUI } from "../../renderer/medal.ts";
 import type { Plugin, PluginOption } from "../../shared/definePlugin.ts";
 import type { UpdateState } from "../../shared/ipc.ts";
+import { shortPath } from "../../shared/shortPath.ts";
 
 // Medal's own bridge to its main process (exposed by Medal's preload)
 declare const MedalIPC: any;
@@ -180,6 +181,40 @@ export function SettingRow({ id, title, description, children }: { id: string; t
     );
 }
 
+/** The folder an option is set to, with buttons to pick another in the system's dialog and to go back to the default */
+function FolderControl({ plugin, name, option, save }: { plugin: Plugin; name: string; option: Extract<PluginOption, { type: "folder"; }>; save(folder: string): void; }) {
+    const { useState } = MedalMod.React;
+    const [error, setError] = useState("");
+    const folder: string = plugin.settings[name];
+
+    const choose = async () => {
+        setError("");
+        try {
+            const picked = await MedalModNative.pickFolder(option.label ?? name, folder);
+            if (!picked) return;
+            const problem = await option.check?.call(plugin, picked);
+            if (problem) setError(problem);
+            else save(picked);
+        } catch (e) {
+            console.error(`[MedalMod] ${plugin.name}: could not set ${name}`, e);
+            setError("That didn't work. Try another folder.");
+        }
+    };
+
+    return (
+        <div className="flex w-56 flex-col items-end gap-2">
+            <span className="w-full truncate text-right text-sm text-foreground-0" title={folder || undefined}>
+                {folder ? shortPath(folder) : option.placeholder ?? "No folder chosen"}
+            </span>
+            <div className="flex items-center gap-1">
+                {folder !== option.default && <UI.Btn variant="ghost" size="sm" onClick={() => { setError(""); save(option.default); }}>Reset</UI.Btn>}
+                <UI.Btn variant="secondary" size="sm" onClick={choose}>Choose folder</UI.Btn>
+            </div>
+            {error && <span role="alert" className="w-full text-right text-xs" style={{ color: "var(--color-danger-400)" }}>{error}</span>}
+        </div>
+    );
+}
+
 /** The control for one plugin option; text and numbers are saved when you leave the field or press Enter */
 export function OptionControl({ plugin, name, option, onSaved }: { plugin: Plugin; name: string; option: PluginOption; onSaved(): void; }) {
     const { useState } = MedalMod.React;
@@ -200,6 +235,8 @@ export function OptionControl({ plugin, name, option, onSaved }: { plugin: Plugi
     switch (option.type) {
         case "boolean":
             return <UI.Switch checked={!!value} onCheckedChange={(v: boolean) => save(v)} />;
+        case "folder":
+            return <FolderControl plugin={plugin} name={name} option={option} save={save} />;
         case "select":
             return (
                 <Dropdown
