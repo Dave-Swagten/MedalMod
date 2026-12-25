@@ -30,10 +30,11 @@ The chunks are ES modules that import each other. A few examples:
 
 | Chunk | Contains |
 |---|---|
-| `renderer-react.production.js` | React |
 | `renderer-SettingsLayout.js` | The settings page layout and its sidebar |
 | `renderer-SettingRow.js` | The row component used on every settings page |
 | `renderer-Advanced.js` | The **Advanced** settings page |
+
+Medal sometimes merges chunks: Medal 2652 moved React and most shared components into `renderer.min.js`.
 
 Many chunks load only when you first open the feature they belong to. For example, a settings page's chunk loads when you first open that page.
 
@@ -43,7 +44,7 @@ Medal's code is minified: unnecessary whitespace is removed and local names are 
 
 | Stays the same across updates | Changes with every build |
 |---|---|
-| Chunk file names (`renderer-SettingRow.js`) | Local variable and function names (`e`, `t`, `aP`) |
+| Most chunk file names (`renderer-SettingsLayout.js`), though Medal can merge chunks | Local variable and function names (`e`, `t`, `aP`) |
 | Strings, translation IDs and class names | The names chunks export their contents under (`t`, `n`, `a`) |
 | Property names (`onCheckedChange`, `handler`) | The order of chunks inside the app |
 

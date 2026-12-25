@@ -14,7 +14,7 @@ You need a development setup to write built-in plugins or work on MedalMod itsel
 Install these and make sure they are on your PATH:
 
 - [git](https://git-scm.com/downloads)
-- [Node.js](https://nodejs.org/en/download/) 22 or newer
+- [Node.js](https://nodejs.org/en/download/) 22.18 or newer
 - The [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), which builds the patcher
 
 Check that all three work:
@@ -75,7 +75,7 @@ Other useful commands:
 | `npm run build` | Build MedalMod and the patcher once |
 | `npm run inject` | Install MedalMod from your `dist/` folder |
 | `npm run uninject` | Remove MedalMod from Medal |
-| `npm test` | Run the patch engine tests |
+| `npm test` | Run the tests |
 | `npm run typecheck` | Check the TypeScript types |
 
 :::note
@@ -92,4 +92,24 @@ Other useful commands:
 | `src/plugins/` | Built-in plugins |
 | `src/shared/` | Code used by both sides, such as the patch engine |
 | `patcher/` | MedalModPatcher (C#, .NET 8) |
+| `test/` | The tests |
 | `docs/` | This website |
+
+## How it works
+
+- **Loading:** the patcher renames Medal's `resources\app.asar` (and `app.asar.unpacked`) to `_app.asar` and writes a two-file loader in `resources\app`. Electron then starts the loader, which runs MedalMod's `main.js`, and that hands control back to Medal's real code. See `patcher/Installer.cs`.
+- **Getting into Medal's window:** `src/main/index.ts` swaps Electron's `BrowserWindow`, so MedalMod's preload runs in the main window, and `protocol`, so MedalMod sees every file Medal loads.
+- **Patching:** `src/main/filePatcher.ts` applies the plugins' patches to `renderer.min.js` and `chunks/renderer-*.js` as they load. See [How patches are applied](/MedalMod/medal-code/#how-patches-are-applied).
+- **Surviving Medal updates (Windows):** `src/main/updateHook.ts` makes Velopack, Medal's updater, apply an update without restarting Medal, then starts `MedalModPatcher.exe --repair --wait --launch`.
+- **Using Medal's components:** `src/renderer/medal.ts` loads Medal's chunks by file name, or its main file if a chunk is gone, and picks components by a snippet of their code. Nothing depends on minified names.
+
+## Working on the docs
+
+This website is a [Starlight](https://starlight.astro.build) site in `docs/`. It's published whenever `docs/` changes on `main`. To run it on your PC:
+
+```sh
+npm --prefix docs install
+npm run docs
+```
+
+Then open `http://localhost:4321/MedalMod/`. Links between pages include `/MedalMod`, for example `[Patches](/MedalMod/plugins/patches/)`.
