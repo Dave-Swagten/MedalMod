@@ -9,6 +9,10 @@ import { Steps } from "@astrojs/starlight/components";
 
 MedalMod is installed with **MedalModPatcher**, a small Windows app that sets up MedalMod in your Medal install.
 
+:::note[On Linux?]
+[medaltv-linux](https://github.com/Dave-Swagten/medaltv-linux) installs Medal with MedalMod and updates both, so you don't need the patcher.
+:::
+
 ## Requirements
 
 - Windows 10 or 11 with the [Medal desktop app](https://medal.tv/download) installed
@@ -18,7 +22,7 @@ MedalMod is installed with **MedalModPatcher**, a small Windows app that sets up
 
 <Steps>
 
-1. Get `MedalModPatcher.exe`.
+1. Download `MedalModPatcher.exe` from the [latest release](https://github.com/Dave-Swagten/MedalMod/releases/latest).
 
 2. Run it. The window shows where Medal is installed and whether MedalMod is installed.
 
@@ -63,15 +67,22 @@ If MedalMod can't load for any reason, Medal still starts, just without MedalMod
 
 ## Where your files live
 
-Everything MedalMod stores is in `%APPDATA%\MedalMod`, outside Medal's folder, so updates and reinstalls never touch it:
+Everything MedalMod stores is in `%APPDATA%\MedalMod` (`~/.config/MedalMod` on Linux), outside Medal's folder, so updates and reinstalls never touch it:
 
 | Path | Contents |
 |---|---|
-| `settings.json` | Which plugins and themes are turned on |
+| `settings.json` | Which plugins and themes are turned on, and their settings |
 | `quickCss.css` | Your QuickCSS |
 | `themes\` | Theme files (`.css`) |
 | `plugins\` | Drop-in plugins (`.js`) |
-| `MedalModPatcher.exe` | A copy of the patcher, used to repair MedalMod after Medal updates. MedalMod keeps it up to date |
-| `patcher.log` | What the patcher did and when |
+| `MedalModPatcher.exe` | A copy of the patcher, used to repair MedalMod after Medal updates. MedalMod keeps it up to date (Windows) |
+| `patcher.log` | What the patcher did and when (Windows) |
+| `logs\` | What MedalMod's last few runs said, for **Share logs** (Windows) |
 
 Paste `%APPDATA%\MedalMod` into the Explorer address bar to open the folder, or use the **Open MedalMod folder** link in the patcher.
+
+## Getting help
+
+If something isn't working, click **Share logs** on the **Overview** page. It makes one file with your system, the problems it found, your plugins and what the last two runs said, and shows you how to post it in #help on [Discord](https://discord.gg/mXCenfP9kk).
+
+Names, accounts and addresses are taken out, but read the file through before you post it, in case something slipped by. Nothing is sent by itself.

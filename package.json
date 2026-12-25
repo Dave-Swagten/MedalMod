@@ -7,7 +7,7 @@
     "scripts": {
         "build": "node scripts/build.mjs",
         "watch": "node scripts/build.mjs --watch",
-        "test": "node --test test/",
+        "test": "node --test \"test/*.test.mts\"",
         "typecheck": "tsc -p .",
         "docs": "npm --prefix docs run dev",
         "patcher": "release\\MedalModPatcher.exe",
