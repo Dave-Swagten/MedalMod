@@ -22,7 +22,7 @@ There are two kinds of plugins. Both use exactly the same plugin object.
     <TabItem label="Drop-in plugin">
         A single `.js` file in `%APPDATA%\MedalMod\plugins`. No build step, no source checkout. It can't `import` anything, but every MedalMod helper is available on the global `MedalMod` object.
 
-        Best for: trying ideas quickly, and sharing a plugin with others.
+        Best for: trying ideas quickly, and [sharing a plugin](/MedalMod/plugins/sharing/) with others.
     </TabItem>
     <TabItem label="Built-in plugin">
         A folder in `src/plugins/` of the MedalMod source, bundled into MedalMod when you build it. Written in TypeScript or TSX and can import from the rest of MedalMod. Needs a [source setup](/MedalMod/installing/from-source/).
@@ -51,6 +51,8 @@ There are two kinds of plugins. Both use exactly the same plugin object.
         ```
 
         `definePlugin` is passed to your file by MedalMod. Call it exactly once.
+
+        The plugin shows up under **Your plugins** as soon as you save the file, and reloads every time you save it again.
     </TabItem>
     <TabItem label="Built-in plugin">
         Create `src/plugins/helloWorld/index.ts`:
@@ -72,16 +74,20 @@ There are two kinds of plugins. Both use exactly the same plugin object.
 
         Then add it to the list in `src/plugins/index.ts`:
 
-        ```ts title="src/plugins/index.ts" ins={2,4}
+        ```ts title="src/plugins/index.ts" ins={2} ins=", helloWorld"
         import adBlock from "./adBlock/index.ts";
         import helloWorld from "./helloWorld/index.ts";
+        // ...
 
-        export default [core, settings, themes, adBlock, helloWorld] as Plugin[];
+        export default ([core, settings, themes, adBlock, /* ... */, helloWorld] as Plugin[])
+            .filter(p => availableHere(p));
         ```
+
+        Build MedalMod and restart Medal to load it.
     </TabItem>
 </Tabs>
 
-Restart Medal, turn the plugin on in **Settings > MedalMod > Plugins**, and look for the message in the [DevTools console](/MedalMod/medal-code/find-code/#opening-devtools).
+Turn the plugin on in **Settings > MedalMod > Plugins**, and look for the message in the [DevTools console](/MedalMod/medal-code/find-code/#opening-devtools).
 
 ## Plugin fields
 
@@ -96,6 +102,7 @@ Restart Medal, turn the plugin on in **Settings > MedalMod > Plugins**, and look
 | `events` | object | Medal events to handle while the plugin is on. See [Events & Clips](/MedalMod/plugins/events-and-clips/). |
 | `native` | object | Code that runs in Medal's main process, with full access to the PC. See [Native Code](/MedalMod/plugins/native/). |
 | `enabledByDefault` | `boolean` | Turn the plugin on for users who haven't touched its switch. Default `false`. |
+| `platforms` | `string[]` | The systems it's for: `"win32"`, `"linux"`, `"darwin"`. Leave it out for all of them. Built-in plugins aren't listed on other systems, and the store won't install them there. A file you put in the plugins folder yourself isn't checked. |
 | `required` | `boolean` | Always on and hidden from the settings page. Meant for MedalMod's own core plugins. |
 
 You can add any other properties and methods you like. They are reachable from patches as [`$self`](/MedalMod/plugins/patches/#the-replace) and from other code as `MedalMod.plugins.YourPlugin`.
@@ -106,7 +113,7 @@ You can add any other properties and methods you like. They are reachable from p
 - **`patches`** are read in Medal's main process when MedalMod starts.
 - **`native`** code runs in Medal's main process. See [Native Code](/MedalMod/plugins/native/).
 
-Turning a plugin with patches or native code on or off takes effect after a restart; the Plugins page shows a **Restart Medal** button when that's needed. Other plugins turn on and off immediately.
+Turning a plugin with patches or native code on or off takes effect after a restart, and so does adding or editing one; the Plugins page shows a **Restart Medal** button when that's needed. Other plugins turn on, turn off and reload immediately.
 
 :::caution
 Your plugin file is also evaluated in Medal's main process, where there is no `window` or `document`, to read its `patches` and `native` code. Keep DOM and React code inside functions like `start()`, never at the top level of the file.
@@ -119,12 +126,13 @@ In Medal's window, `MedalMod` gives you:
 | Property | Description |
 |---|---|
 | `MedalMod.plugins` | All plugins by name, including yours |
-| `MedalMod.settings` | The current settings (`plugins`, `enabledThemes`) |
+| `MedalMod.settings` | MedalMod's current settings, as stored in `settings.json` |
 | `MedalMod.isEnabled(plugin)` | Whether a plugin is turned on |
 | `MedalMod.saveSettings()` | Save `MedalMod.settings` to disk |
 | `MedalMod.events` | Listen to Medal's events and runtime state. See [Events & Clips](/MedalMod/plugins/events-and-clips/) |
 | `MedalMod.clips` | Read and change your clip library. See [Events & Clips](/MedalMod/plugins/events-and-clips/#clips) |
 | `MedalMod.startPlugin(p)` / `stopPlugin(p)` | Run a plugin's `start`/`stop` and its `events` subscriptions |
+| `MedalMod.onPluginsChanged(cb)` | Calls `cb` when a plugin in the plugins folder is added, changed or removed. Returns a function that stops it |
 | `MedalMod.React` | Medal's own React. See [Medal's UI](/MedalMod/plugins/medal-ui/) |
 | `MedalMod.loadChunk(name)` | Load one of Medal's code chunks |
 | `MedalMod.findExport(module, ...snippets)` | Find an export by a piece of its code |

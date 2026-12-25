@@ -1,35 +1,41 @@
 ---
 title: Welcome to MedalMod
-description: Everything about installing MedalMod and building plugins and themes for Medal.
+description: Install MedalMod, add plugins and themes to Medal, or build your own.
 template: splash
 hero:
-    tagline: Plugins, themes and code patches for the Medal desktop app.
+    tagline: Plugins and themes for the Medal desktop app, set up from Medal's own settings.
     image:
         file: ../../assets/logo.svg
     actions:
-        - text: Get Started
-          link: /MedalMod/intro/
-          icon: right-arrow
-          variant: primary
         - text: Install MedalMod
           link: /MedalMod/installing/
           icon: download
+          variant: primary
+        - text: Write a plugin
+          link: /MedalMod/plugins/
+          icon: right-arrow
           variant: minimal
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
-<CardGrid stagger>
-    <Card title="RegExp code patches" icon="pencil">
-        Rewrite Medal's own code as it loads, with small regular expressions instead of fragile monkey patches.
+<CardGrid>
+    <Card title="No ads" icon="approve-check">
+        AdBlock removes Medal's ads and the empty space around them. It's on from the start.
     </Card>
-    <Card title="Medal's own UI" icon="puzzle">
-        Build settings pages from Medal's real components: headers, section cards, rows, switches and buttons.
+    <Card title="No tracking" icon="seti:lock">
+        NoTelemetry stops analytics, session recordings and crash reports. Also on from the start.
     </Card>
-    <Card title="Drop-in plugins & themes" icon="document">
-        Put a `.js` plugin or a `.css` theme in a folder and turn it on from Medal's settings. No build step needed.
+    <Card title="Plugin store" icon="puzzle">
+        [Install more plugins](/MedalMod/installing/plugins-and-themes/) right in Medal's settings. Each one is reviewed and tried in Medal first.
+    </Card>
+    <Card title="Themes and QuickCSS" icon="sun">
+        Pick a built-in theme and an accent colour, or [style Medal yourself](/MedalMod/plugins/themes/).
     </Card>
     <Card title="Survives Medal updates" icon="random">
-        MedalMod repairs itself after every Medal update, and your settings, plugins and themes are never touched.
+        MedalMod repairs itself after every Medal update and keeps itself up to date. Your settings, plugins and themes stay.
+    </Card>
+    <Card title="Make your own" icon="pencil">
+        [A plugin](/MedalMod/plugins/) is one `.js` file, with no build step. It can use Medal's own components and change Medal's code as it loads.
     </Card>
 </CardGrid>

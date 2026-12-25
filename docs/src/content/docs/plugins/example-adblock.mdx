@@ -11,6 +11,10 @@ MedalMod ships an **AdBlock** plugin that removes the ads in Medal, along with t
 
 The finished plugin is in [`src/plugins/adBlock/index.ts`](https://github.com/Dave-Swagten/MedalMod/blob/main/src/plugins/adBlock/index.ts).
 
+:::note
+The file names and code on this page are from when the plugin was made. Medal has merged many chunks into `renderer.min.js` since, so you may find the same code there.
+:::
+
 ## 1. Look for the obvious names
 
 Ads are a feature with obvious words around them: *ad*, *ads*, *Remove Ads*. Searching the [chunk list](/MedalMod/medal-code/#medals-interface-code) for those finds:
@@ -121,9 +125,9 @@ Blocking only the `<webview>` would remove the ads but leave empty 300×250 boxe
 
 <Steps>
 
-1. Build, then turn AdBlock on under **Settings > MedalMod > Plugins** and restart Medal.
+1. Build and restart Medal. AdBlock is on by default; check it under **Settings > MedalMod > Plugins**.
 
-2. Check the console: you should see one `Patched … (AdBlock)` line per file, and no `had no effect` warnings.
+2. Click **Share logs** on the **Overview** page. Under *This run* you should see a `Patched … (AdBlock)` line for each patched file, and no `had no effect` warnings.
 
 3. Open Home and the Library. In the [DevTools console](/MedalMod/medal-code/find-code/#trying-code-in-the-console), `document.querySelectorAll("webview").length` should be `0`.
 

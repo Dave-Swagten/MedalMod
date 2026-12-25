@@ -17,7 +17,10 @@ export default defineConfig({
             logo: { src: "./src/assets/logo.svg" },
             favicon: "/favicon.svg",
             editLink: { baseUrl: "https://github.com/Dave-Swagten/MedalMod/edit/main/docs/" },
-            social: [{ icon: "github", href: "https://github.com/Dave-Swagten/MedalMod", label: "GitHub" }],
+            social: [
+                { icon: "github", href: "https://github.com/Dave-Swagten/MedalMod", label: "GitHub" },
+                { icon: "discord", href: "https://discord.gg/mXCenfP9kk", label: "Discord" },
+            ],
             customCss: ["./src/style/custom.css"],
             lastUpdated: true,
             sidebar: [

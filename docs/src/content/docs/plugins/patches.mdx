@@ -127,8 +127,10 @@ If the replacements only make sense together, add `group: true`. When any of the
 
 After a Medal update, a `match` may no longer find anything. MedalMod then:
 
-- leaves that file as it was, so Medal keeps working;
-- logs `Patch by YourPlugin had no effect` in Medal's console;
-- shows a red warning under your plugin on the Plugins page.
+- skips that change, so Medal keeps working;
+- tags the plugin's card on the Plugins page, for example *1 change didn't apply*;
+- logs `Patch by YourPlugin had no effect`, with the `match` that failed.
+
+Patches run in Medal's main process, so that message isn't in the window's DevTools console. Click **Share logs** on the **Overview** page to read it.
 
 Update the `find` and `match` to fit the new code, and your plugin works again.
