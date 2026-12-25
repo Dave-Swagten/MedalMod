@@ -1,0 +1,87 @@
+---
+title: Recording Clips on Linux
+description: Save clips with a hotkey, record only your game, and help Medal find it.
+sidebar:
+    label: Recording clips
+    order: 2
+---
+
+Press <kbd>F8</kbd> to save the last 30 seconds. The clip goes straight into your Medal library, and stays on your PC until you upload it.
+
+Everything on this page is in Medal under **Settings > Linux Recording**.
+
+## Choose what's recorded
+
+Under **Recording Mode**:
+
+| Mode | What's in your clips |
+|---|---|
+| **Record desktop** (the default) | Your whole monitor, all the time. With more than one, pick it under **Monitor**. |
+| **Only record the game** (Wayland) | Just the game's window, so notifications and other windows stay out. |
+| **Only while playing** (X11) | Your whole monitor, but only while a game runs. |
+| **Recording off** | Nothing. You can't clip. |
+
+With **Only record the game**, your desktop asks which window to share the first time you play each game. Pick the game's window, and confirm it when Medal asks. After that it's found by itself. Picked the wrong one? Click **Pick again** under **Game window** while the game runs.
+
+If you close your desktop's dialog without picking a window, Medal records your monitor until that game ends.
+
+## Change the hotkey
+
+Click a hotkey under **Linux Recording** and press the new keys. You can have several, each with its own clip length. Mouse buttons don't work as hotkeys yet.
+
+On **X11** that's all. On **Wayland**, the hotkey goes through your desktop's global shortcuts, and your desktop may ask you to allow it the first time. On KDE Plasma you can find it under **System Settings > Shortcuts > Medal**.
+
+### Hyprland
+
+Hyprland doesn't give the hotkey a key by itself, so you bind it once. Run this while Medal is open to see its name:
+
+```sh
+hyprctl globalshortcuts
+```
+
+Then bind that name in `hyprland.lua`:
+
+```lua
+hl.bind("F8", hl.dsp.global("medal:clip-30-F8"))
+```
+
+or in an older `hyprland.conf`:
+
+```ini
+bind = , F8, global, medal:clip-30-F8
+```
+
+The name contains the clip length and the key, so change the bind when you change either in Medal.
+
+## Help Medal find your game
+
+Medal files your clips under the game you're playing. It finds these by itself:
+
+- Steam games, native or through Proton
+- Roblox, through [Sober](https://sober.vinegarhq.org) or [Quadra](https://quadrahq.org)
+- Fortnite
+- Wine and Proton games from Heroic, Lutris, Bottles, Faugus and other launchers, if Medal knows the game
+
+Is yours missing? Start it, then:
+
+1. Go to **Linux Recording > Game detection** and click **Add a running program**.
+2. Pick your game's program from the list.
+3. Type the game's name as Medal shows it.
+
+From then on, clips you make while it runs go under that game. Clips without a game go under **Screen Recording**.
+
+## Quality and audio
+
+- **Quality** starts at your monitor's resolution, or the closest one Medal has below it, 60 fps and a constant 40 Mbps. Are your clips too large? Lower the bitrate, or pick **Medium** or **High**.
+- **Audio** records what you hear and your microphone, on separate tracks, so you can mute either one in Medal's editor. Pick **No microphone** to leave yours out.
+
+[Every recording setting, one by one](https://github.com/Dave-Swagten/medaltv-linux/blob/main/docs/recording.md) is in medaltv-linux's reference.
+
+## Not supported yet
+
+- Medal's in-game overlay. You hear the clip sound instead.
+- Long recordings, bookmarks and screenshots
+- Auto clipping and voice clipping
+- Mouse buttons as hotkeys
+
+Medal's settings for these are hidden on Linux, so you won't find them.
