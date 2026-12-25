@@ -26,6 +26,7 @@ export default defineConfig({
             sidebar: [
                 { label: "Introduction", link: "/intro" },
                 { label: "Installation", items: [{ autogenerate: { directory: "installing" } }] },
+                { label: "Linux", items: [{ autogenerate: { directory: "linux" } }] },
                 { label: "Plugin & Theme Development", items: [{ autogenerate: { directory: "plugins" } }] },
                 { label: "Navigating Medal's Code", items: [{ autogenerate: { directory: "medal-code" } }] },
             ],

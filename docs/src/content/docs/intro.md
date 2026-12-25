@@ -5,7 +5,7 @@ description: What MedalMod is and what these docs cover.
 
 MedalMod is an unofficial client mod for the [Medal](https://medal.tv) desktop app. It adds a plugin system, themes and a **MedalMod** category to Medal's settings, without changing what's in any of Medal's files.
 
-- **Use it:** [install MedalMod](/MedalMod/installing/), then [add plugins and themes](/MedalMod/installing/plugins-and-themes/). On Linux, [medaltv-linux](https://github.com/Dave-Swagten/medaltv-linux) installs Medal with MedalMod.
+- **Use it:** [install MedalMod](/MedalMod/installing/), then [add plugins and themes](/MedalMod/installing/plugins-and-themes/). On Linux, [install Medal with MedalMod](/MedalMod/linux/) in one go.
 - **Build for it:** start with [Basic Plugin Setup](/MedalMod/plugins/) or [Writing Themes](/MedalMod/plugins/themes/).
 
 For questions, help and plugin ideas, join the [MedalMod Discord](https://discord.gg/mXCenfP9kk).
