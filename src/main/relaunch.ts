@@ -25,9 +25,12 @@ export function medaltvLinuxVersion() {
 
 export function relaunch() {
     const installer = medaltvInstaller();
-    if (installer) {
-        // the same arguments Medal was started with, minus --hidden: you asked for the restart, so show the window
-        const args = process.argv.slice(1).filter(a => a !== "--hidden");
+    // the same arguments Medal was started with, minus --hidden: you asked for the restart, so show the window
+    const args = process.argv.slice(1).filter(a => a !== "--hidden");
+    if (process.platform === "linux" && process.env.MEDALTV_LAUNCHER) {
+        // medaltv-linux restarts Medal through its launcher then, which updates, and saves the new Medal's logs
+        app.relaunch({ args });
+    } else if (installer) {
         app.relaunch({
             execPath: "/bin/sh",
             args: [

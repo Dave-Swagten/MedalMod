@@ -2,6 +2,7 @@ import { BUILTIN_THEMES } from "../../shared/builtinThemes.ts";
 import { DISCORD_URL, GITHUB_URL, SITE_DOCS_URL } from "../../shared/constants.ts";
 import type { UpdateState } from "../../shared/ipc.ts";
 import { Changelog } from "./changelog.tsx";
+import { ShareLogs } from "./shareLogs.tsx";
 import { HOME, START_PAGES } from "./startPage.ts";
 import { Card, Dropdown, go, grid, Group, onUpdateStateChange, openExternal, SettingRow, UI, useRerender } from "./ui.tsx";
 
@@ -212,6 +213,7 @@ export function OverviewPage() {
                 failed={failed}
             />
             <Settings update={update} />
+            <ShareLogs />
             <Changelog medaltvLinux={info ? info.medaltvLinuxVersion ?? null : undefined} />
             <Footer />
         </UI.Page>

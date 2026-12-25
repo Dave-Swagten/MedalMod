@@ -13,6 +13,8 @@ export const IPC = {
     GET_PATCH_FAILURES: "MedalMod:getPatchFailures",
     CALL_NATIVE: "MedalMod:callNative",
     RELAUNCH: "MedalMod:relaunch",
+    CREATE_LOGS: "MedalMod:createLogs",
+    SHOW_LOGS: "MedalMod:showLogs",
     GET_INFO: "MedalMod:getInfo",
     GET_UPDATE_STATE: "MedalMod:getUpdateState",
     CHECK_UPDATES: "MedalMod:checkUpdates",

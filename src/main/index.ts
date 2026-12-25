@@ -4,6 +4,8 @@ import { existsSync } from "fs";
 import { createRequire } from "module";
 import { dirname, join } from "path";
 
+// first, so it saves what the others say as they load
+import "./logFile.ts";
 import { patchedProtocol } from "./filePatcher.ts";
 import "./ipc.ts";
 import "./nativePlugins.ts";
@@ -46,7 +48,8 @@ const electronPath = require.resolve("electron");
 delete require.cache[electronPath]!.exports;
 require.cache[electronPath]!.exports = { ...electron, BrowserWindow, protocol: patchedProtocol };
 
-try {
+// (on Linux medaltv-linux updates Medal, and there's no velopack)
+if (process.platform === "win32") try {
     hookUpdates(createRequire(require.main!.filename)("velopack"));
 } catch (e) {
     console.error("[MedalMod] Could not hook Medal's updater; MedalMod will need a manual Repair after updates", e);

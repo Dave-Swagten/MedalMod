@@ -44,6 +44,7 @@ export function searchEntries() {
             { page: OVERVIEW, anchorId: "medalmod-update-status", label: "MedalMod updates", description: "Check for new versions of MedalMod", keywords: ["update", "version", "check for updates"] },
         ] : [],
         { page: OVERVIEW, anchorId: "medalmod-whats-new", label: "What's new", description: windows ? "MedalMod's release notes" : "MedalMod's and Medaltv-Linux's release notes", keywords: ["changelog", "release notes", ...windows ? [] : ["Medaltv-Linux", "medal-linux"]] },
+        { page: OVERVIEW, anchorId: "medalmod-share-logs", label: "Share logs", description: "One file with what helpers need, without your personal data", keywords: ["logs", "log file", "help", "support", "Discord", "not working", "bug", "crash", "debug"] },
         { page: OVERVIEW, anchorId: "medalmod-your-files", label: "MedalMod folders", description: "Open the plugins, themes and data folders", keywords: ["folder", "plugins folder", "themes folder", "data folder"] },
         { page: OVERVIEW, anchorId: "medalmod-help", label: "MedalMod help", description: "Documentation, Discord, GitHub and bug reports", keywords: ["docs", "documentation", "Discord", "GitHub", "report a bug"] },
         ...Object.values(MedalMod.plugins).filter(p => !p.required).map(p => ({
