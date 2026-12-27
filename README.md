@@ -62,6 +62,7 @@ These plugins are built in, each with its own switch:
 | **BulkDownload** | Downloads lots of clips from your Medal cloud at once, by year and game, under **Library › More › Bulk download**. | On |
 | **LinuxPresence** | Linux only. Your Discord status says you're using Medal on Linux, with a link to medaltv-linux. | On |
 | **ArrowSeek** | In the clip player, Left and Right skip through the clip, and Up and Down go to the previous and next one. | Off |
+| **ChatGifs** | Paste a GIF link from GIPHY or Tenor (or a KLIPY image address) in Medal's chat and it's sent as the GIF. GIF links others send show as the GIF too. | Off |
 | **ClipFolderImport** | Adds every video saved into a folder to your Medal library, like clips from OBS or gpu-screen-recorder. | Off |
 | **OfflinePlayback** | When you're offline, clips that aren't saved on your PC say so instead of loading forever. | Off |
 
